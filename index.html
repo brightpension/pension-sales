@@ -204,6 +204,7 @@
   .badge-fail { background: var(--red-bg); color: var(--red); }
   .badge-adj { background: var(--amber-bg); color: var(--amber); font-size: 10px; padding: 1px 6px; margin-left: 4px; }
   .badge-method { background: #f3f0ff; color: #5b21b6; }
+  .badge-new { background: #ffedd5; color: #c2410c; font-weight: 700; }
 
   /* ── 프로그레스 ── */
   .progress-bar { background: var(--surface2); border-radius: 4px; height: 5px; overflow: hidden; min-width: 60px; }
@@ -1062,10 +1063,10 @@ function renderLogTable() {
       <td style="white-space:nowrap;width:76px">${r.actDate}</td>
       <td class="td-muted" style="white-space:nowrap;overflow:hidden;max-width:70px;text-overflow:ellipsis">${r.org}</td>
       <td class="td-name" style="cursor:pointer;text-decoration:underline;text-decoration-style:dotted" title="클릭하면 이 팀장만 필터링" onclick="filterByName('${esc(r.name)}')">${esc(r.name)}</td>
-      <td>${r.category ? `<span class="badge badge-method">${esc(r.category)}</span>` : '—'}</td>
-      <td>${r.scheme   ? `<span class="badge badge-method">${esc(r.scheme)}</span>`   : '—'}</td>
+      <td>${r.category ? `<span class="badge ${r.category === '신규' ? 'badge-new' : 'badge-method'}">${esc(r.category)}</span>` : '—'}</td>
+      <td${r.scheme ? ` style="cursor:pointer" onclick="showContentModal('${esc(r.scheme)}', '${esc(r.name)}', '${esc(r.actDate)}')"` : ''}>${r.scheme ? `<span class="badge badge-method">${esc(r.scheme)}</span>` : '—'}</td>
       <td class="td-orgname" style="cursor:pointer" title="${esc(r.orgName)}" onclick="showContentModal(this.title, '${esc(r.name)}', '${esc(r.actDate)}')">${esc(r.orgName) || '—'}</td>
-      <td class="td-muted" style="white-space:nowrap;max-width:70px;overflow:hidden;text-overflow:ellipsis" title="${esc(r.contact)}">${r.contact ? esc(r.contact) : '—'}</td>
+      <td class="td-muted" style="white-space:nowrap;max-width:70px;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-decoration:underline;text-decoration-style:dotted" title="${esc(r.contact)}" onclick="showContentModal(this.title, '${esc(r.name)}', '${esc(r.actDate)}')">${r.contact ? esc(r.contact) : '—'}</td>
       <td><span class="badge badge-method">${r.method || '—'}</span></td>
       <td class="td-content" title="${esc(r.content)}" onclick="showContentModal(this.title, '${esc(r.name)}', '${esc(r.actDate)}')">${esc(r.content) || '—'}</td>
     </tr>`).join('');
