@@ -53,7 +53,7 @@
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
   .cal-dow { text-align: center; font-size: 11px; color: var(--text3); padding: 4px 0; }
   .cal-cell { position: relative; text-align: center; font-size: 13px; padding: 8px 0; border-radius: var(--radius-sm); color: var(--text2); }
-  .cal-cell.empty { visibility: hidden; }
+  .cal-cell.cal-blank { visibility: hidden; }
   .cal-cell.has-activity { background: var(--blue-bg); color: var(--blue); font-weight: 700; }
   .cal-cell .dot { position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--blue); }
 
@@ -175,7 +175,7 @@ function renderCalendar() {
   const daysInMonth   = new Date(calYear, calMonth + 1, 0).getDate();
 
   let html = ['일','월','화','수','목','금','토'].map(d => `<div class="cal-dow">${d}</div>`).join('');
-  for (let i = 0; i < firstDow; i++) html += `<div class="cal-cell empty">-</div>`;
+  for (let i = 0; i < firstDow; i++) html += `<div class="cal-cell cal-blank">-</div>`;
   for (let day = 1; day <= daysInMonth; day++) {
     const dateStr = calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
     const has = activityDates.has(dateStr);
