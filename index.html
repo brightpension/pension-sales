@@ -666,6 +666,7 @@
 
         <!-- 필터 -->
         <div class="filter-row">
+          <select id="of-year" onchange="onOrgYearChange()"></select>
           <select id="of-org" onchange="renderOrgTable()"><option value="">단체명</option></select>
           <select id="of-name" onchange="renderOrgTable()"><option value="">영업팀장</option></select>
           <button onclick="clearOrgFilter()">초기화</button>
@@ -771,6 +772,40 @@ let chartInst = null;
 let logPage = 1;
 const LOG_PAGE_SIZE = 50;
 const TARGET_BASE = 25;
+// 한국 공휴일(대체공휴일 포함, 2026~2027) — 매년 초 다음 해 날짜를 추가해줘야 함
+const KR_HOLIDAYS = new Set([
+  '2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-01','2026-03-02',
+  '2026-05-05','2026-05-24','2026-05-25','2026-06-06','2026-07-17','2026-08-15','2026-08-17',
+  '2026-09-24','2026-09-25','2026-09-26','2026-10-03','2026-10-05','2026-10-09','2026-12-25',
+  '2027-01-01','2027-02-06','2027-02-07','2027-02-08','2027-02-09','2027-03-01',
+  '2027-05-05','2027-05-13','2027-06-06','2027-06-07','2027-07-17','2027-08-15','2027-08-16',
+  '2027-09-14','2027-09-15','2027-09-16','2027-10-03','2027-10-04','2027-10-09','2027-10-11','2027-12-25','2027-12-27'
+]);
+function weekStrToMonday(weekStr) {
+  const parts = String(weekStr || '').split('-');
+  if (parts.length !== 2) return null;
+  const yy = parseInt(parts[0]), ww = parseInt(parts[1]);
+  if (isNaN(yy) || isNaN(ww)) return null;
+  const year = 2000 + yy;
+  const jan4 = new Date(year, 0, 4);
+  const week1Mon = new Date(jan4.getTime() - ((jan4.getDay() + 6) % 7) * 86400000);
+  return new Date(week1Mon.getTime() + (ww - 1) * 7 * 86400000);
+}
+// 이번 주(월~금) 중 공휴일 일수 × 5점 — 팀 전체 기준점수에서 자동으로 뺀다
+function getWeekHolidayDeduction(weekStr) {
+  const monday = weekStrToMonday(weekStr);
+  if (!monday) return 0;
+  let count = 0;
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(monday.getTime() + i * 86400000);
+    const ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    if (KR_HOLIDAYS.has(ds)) count++;
+  }
+  return count * 5;
+}
+function getWeekTarget(weekStr) {
+  return Math.max(0, TARGET_BASE - getWeekHolidayDeduction(weekStr));
+}
 
 // ── 기본값 ──
 const DEFAULT_SHEET_ID   = '13BHBgMAko9jNZoPIwOe5EqML8n56RCPl4gHhrIrMU0U';
@@ -942,7 +977,7 @@ function buildWeeklySummary(activities, roster, weekList) {
       result.push({
         week, org: member.org, name: member.name, role: member.role,
         score:  acts.reduce((s, a) => s + a.score, 0),
-        target: TARGET_BASE,
+        target: getWeekTarget(week),
       });
     });
   });
@@ -966,12 +1001,31 @@ function populateLogFilters() {
 }
 
 // ── 단체현황 필터 옵션 ──
+function getOrgYear() {
+  const el = document.getElementById('of-year');
+  return (el && el.value) || todayStr().slice(0, 4);
+}
+
 function populateOrgFilters() {
-  const withOrg   = allLogData.filter(a => a.orgName);
+  const yearSel = document.getElementById('of-year');
+  if (yearSel) {
+    const cur = yearSel.value || todayStr().slice(0, 4);
+    const years = new Set(allLogData.map(a => String(a.actDate).slice(0, 4)).filter(y => /^\d{4}$/.test(y)));
+    years.add(todayStr().slice(0, 4));
+    yearSel.innerHTML = [...years].sort().reverse()
+      .map(y => `<option value="${y}" ${y === cur ? 'selected' : ''}>${y}년</option>`).join('');
+  }
+  const year = getOrgYear();
+  const withOrg   = allLogData.filter(a => a.orgName && String(a.actDate).slice(0, 4) === year);
   const orgNames  = [...new Set(withOrg.map(a => a.orgName))].sort();
   const mgrNames  = [...new Set(withOrg.map(a => a.name))].sort();
   setSelectOptions('of-org',  orgNames, '단체명');
   setSelectOptions('of-name', mgrNames, '영업팀장');
+}
+
+function onOrgYearChange() {
+  populateOrgFilters();
+  renderOrgTable();
 }
 
 function clearOrgFilter() {
@@ -1078,9 +1132,11 @@ function computeOrgSummary() {
   const ofNameEl   = document.getElementById('of-name');
   const orgFilter  = (ofOrgEl  && ofOrgEl.value)  || '';
   const nameFilter = (ofNameEl && ofNameEl.value) || '';
+  const year = getOrgYear();
   const map = {};
   allLogData.forEach(a => {
     if (!a.orgName) return;
+    if (String(a.actDate).slice(0, 4) !== year) return;
     if (orgFilter  && a.orgName !== orgFilter)  return;
     if (nameFilter && a.name    !== nameFilter) return;
     if (!map[a.orgName]) map[a.orgName] = {
@@ -1110,7 +1166,7 @@ function renderOrgTable() {
   }
   tbody.innerHTML = orgs.map(d => `
     <tr>
-      <td class="td-name"><a href="org_detail.html?org=${encodeURIComponent(d.orgName)}&admin=${encodeURIComponent(VIEW_KEY)}" style="color:inherit;text-decoration:underline;text-decoration-style:dotted">${esc(d.orgName)}</a></td>
+      <td class="td-name"><a href="org_detail.html?org=${encodeURIComponent(d.orgName)}&year=${getOrgYear()}&admin=${encodeURIComponent(VIEW_KEY)}" style="color:inherit;text-decoration:underline;text-decoration-style:dotted">${esc(d.orgName)}</a></td>
       <td class="td-muted" style="font-size:12px">${[...d.managers].join(', ')}</td>
       <td style="font-weight:600;text-align:center">${d.total}</td>
       <td style="text-align:center">${d.dinner}</td>
@@ -1126,7 +1182,7 @@ function exportOrgCSV() {
   if (!orgs.length) { alert('데이터가 없습니다.'); return; }
   const header = ['단체명','영업팀장','총활동','석식','중식','방문','펀드','최근활동일'];
   const rows = orgs.map(d => [d.orgName, [...d.managers].join(', '), d.total, d.dinner, d.lunch, d.visit, d.fund, d.lastDate]);
-  exportCSV(header, rows, `단체별현황_${new Date().toLocaleDateString('sv')}.csv`);
+  exportCSV(header, rows, `단체별현황_${getOrgYear()}년_${new Date().toLocaleDateString('sv')}.csv`);
 }
 
 function renderLogPagination() {
