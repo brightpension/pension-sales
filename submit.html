@@ -417,6 +417,36 @@ function updateContentCounter() {
   document.getElementById('content-counter').textContent = len + '/700자';
 }
 
+// 한국 공휴일(대체공휴일 포함, 2026~2027) — 매년 초 다음 해 날짜를 추가해줘야 함
+const KR_HOLIDAYS = new Set([
+  '2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-01','2026-03-02',
+  '2026-05-05','2026-05-24','2026-05-25','2026-06-06','2026-07-17','2026-08-15','2026-08-17',
+  '2026-09-24','2026-09-25','2026-09-26','2026-10-03','2026-10-05','2026-10-09','2026-12-25',
+  '2027-01-01','2027-02-06','2027-02-07','2027-02-08','2027-02-09','2027-03-01',
+  '2027-05-05','2027-05-13','2027-06-06','2027-06-07','2027-07-17','2027-08-15','2027-08-16',
+  '2027-09-14','2027-09-15','2027-09-16','2027-10-03','2027-10-04','2027-10-09','2027-10-11','2027-12-25','2027-12-27'
+]);
+function weekStrToMonday(weekStr) {
+  const parts = String(weekStr || '').split('-');
+  if (parts.length !== 2) return null;
+  const yy = parseInt(parts[0]), ww = parseInt(parts[1]);
+  if (isNaN(yy) || isNaN(ww)) return null;
+  const year = 2000 + yy;
+  const jan4 = new Date(year, 0, 4);
+  const week1Mon = new Date(jan4.getTime() - ((jan4.getDay() + 6) % 7) * 86400000);
+  return new Date(week1Mon.getTime() + (ww - 1) * 7 * 86400000);
+}
+function getWeekHolidayDeduction(weekStr) {
+  const monday = weekStrToMonday(weekStr);
+  if (!monday) return 0;
+  let count = 0;
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(monday.getTime() + i * 86400000);
+    const ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    if (KR_HOLIDAYS.has(ds)) count++;
+  }
+  return count * 5;
+}
 function getWeekStr(dateStr) {
   const d = new Date(String(dateStr || '').slice(0,10) + 'T00:00:00');
   if (isNaN(d.getTime())) return '';
@@ -786,7 +816,9 @@ async function loadRecords() {
     myRows.forEach(r => { total += r.score || 0; });
 
     const TARGET_BASE = 25;
-    const effTarget = Math.max(0, TARGET_BASE - deduct);
+    const holidayDeduct = getWeekHolidayDeduction(weekStr);
+    const weekTarget = Math.max(0, TARGET_BASE - holidayDeduct);
+    const effTarget = Math.max(0, weekTarget - deduct);
     const pct = effTarget > 0 ? Math.min(100, Math.round(total / effTarget * 100)) : 100;
     const reached = total >= effTarget;
 
@@ -815,8 +847,10 @@ async function loadRecords() {
     }).join('') || `<div class="no-data"><div class="no-icon">📭</div>이 주에 기록된 활동이 없습니다</div>`;
 
     const deductBadge = deduct > 0
-      ? `<div style="font-size:12px;color:rgba(255,255,255,0.75);margin-top:8px">🏖 근태 차감 −${deduct}점 · 보정목표 ${effTarget}점</div>`
-      : '';
+      ? `<div style="font-size:12px;color:rgba(255,255,255,0.75);margin-top:8px">🏖 근태 차감 −${deduct}점${holidayDeduct > 0 ? ` · 공휴일 −${holidayDeduct}점` : ''} · 보정목표 ${effTarget}점</div>`
+      : (holidayDeduct > 0
+      ? `<div style="font-size:12px;color:rgba(255,255,255,0.75);margin-top:8px">🎌 이번 주 공휴일 반영 −${holidayDeduct}점 · 보정목표 ${effTarget}점</div>`
+      : '');
 
     el.innerHTML = `
       <div class="score-card">
