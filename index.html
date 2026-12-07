@@ -304,6 +304,35 @@
 
 
   /* ── 뷰 전환 ── */
+  /* ── 퇴직연금 공시이율 ── */
+  .rate-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  .rate-kpi { background: var(--surface2); border-radius: var(--radius-sm); padding: 12px 14px; min-width: 0; }
+  .rate-kpi .k-l { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+  .rate-kpi .k-v { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; white-space: nowrap; }
+  .rate-kpi .k-s { font-size: 11px; color: var(--text2); margin-top: 3px; line-height: 1.4; }
+  .rate-up { color: var(--red); } .rate-down { color: var(--blue); } .rate-flat { color: var(--text3); }
+  .rate-table td, .rate-table th { white-space: nowrap; }
+  .rate-table th { text-transform: none; }
+  .rate-table:not(.rate-trend) { max-width: 880px; }
+  .rate-table td.num, .rate-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .rate-table .rt-name { white-space: normal; min-width: 120px; }
+  .rate-table .rt-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .rate-table tr.hanwha td { background: #fff7ed; }
+  .rate-table tr.rate-row { cursor: pointer; }
+  .rate-table .rate-val { font-weight: 700; }
+  .badge-hanwha { background: #ffedd5; color: #c2410c; margin-left: 4px; font-size: 10px; padding: 1px 6px; }
+  .rate-detail td { background: var(--surface2) !important; padding: 12px 14px !important; white-space: normal !important; }
+  .rate-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .rate-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 11px; line-height: 1.35; text-align: center; min-width: 58px; }
+  .rate-chip b { display: block; font-size: 12px; }
+  .rate-note { font-size: 11px; color: var(--text3); margin-top: 10px; line-height: 1.5; }
+  .rate-empty { padding: 40px 10px; text-align: center; color: var(--text3); font-size: 13px; line-height: 1.7; }
+  .rate-mode { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+  .rate-mode button { border: none; background: var(--surface); color: var(--text2); padding: 0 12px; height: 32px; font-family: inherit; font-size: 12px; cursor: pointer; }
+  .rate-mode button.active { background: var(--text); color: #fff; }
+  .rate-trend th:first-child, .rate-trend td:first-child { position: sticky; left: 0; background: var(--surface); z-index: 1; }
+  .rate-trend tr.hanwha td:first-child { background: #fff7ed; }
+  .rate-trend td.cur { background: var(--blue-bg); font-weight: 700; }
   .view { display: none; }
   .view.active { display: block; }
 
@@ -363,6 +392,17 @@
      모바일 반응형 (@media max-width: 768px)
   ═══════════════════════════════════════ */
   @media (max-width: 768px) {
+    .rate-kpis { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .rate-kpi { padding: 10px 11px; }
+    .rate-kpi .k-v { font-size: 17px; }
+    .rate-table td, .rate-table th { padding: 9px 6px !important; font-size: 12px; }
+    .rate-table .rt-name { min-width: 96px; }
+    .rate-chip { min-width: 52px; }
+    .table-wrap table.rate-table:not(.rate-trend) { min-width: 0; width: 100%; }
+    .table-wrap table.rate-trend { min-width: 640px; }
+    #view-rates .filter-row select { flex: 1 1 calc(50% - 6px); min-width: 0; font-size: 13px; }
+    #view-rates .filter-row input[type="text"] { flex: 1 1 100%; }
+    .rate-detail td { padding: 10px 8px !important; }
     .sidebar { display: none; }
     .bottom-nav { display: flex; }
 
@@ -484,6 +524,9 @@
     </div>
     <div class="nav-item" id="snav-attendance" onclick="switchView('attendance','sidebar')">
       <span class="nav-icon">📅</span> 근태
+    </div>
+    <div class="nav-item" id="snav-rates" onclick="switchView('rates','sidebar')">
+      <span class="nav-icon">💹</span> 공시이율
     </div>
     <div class="sidebar-footer">
       <button class="sync-btn" onclick="loadData()">🔄 데이터 새로고침</button>
@@ -611,6 +654,44 @@
             <tbody id="main-table"></tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <!-- ── 퇴직연금 공시이율 뷰 ── -->
+    <div id="view-rates" class="view">
+      <div class="section">
+        <div class="section-header">
+          <span class="section-title">퇴직연금 월별 공시이율</span>
+          <span class="section-sub" id="rate-sub"></span>
+          <button class="btn-csv" onclick="exportRatesCSV()">⬇ CSV</button>
+        </div>
+        <div class="tab-row" id="rate-scheme-tabs">
+          <button class="tab active" data-v="DB" onclick="setRateState('scheme','DB')">DB</button>
+          <button class="tab" data-v="DC" onclick="setRateState('scheme','DC')">DC</button>
+          <button class="tab" data-v="IRP" onclick="setRateState('scheme','IRP')">IRP</button>
+        </div>
+        <div class="filter-row">
+          <select id="rate-month" onchange="setRateState('month',this.value)"></select>
+          <select id="rate-term" onchange="setRateState('term',this.value)">
+            <option value="1">만기 1년</option><option value="2">만기 2년</option>
+            <option value="3">만기 3년</option><option value="5">만기 5년</option>
+          </select>
+          <select id="rate-sector" onchange="setRateState('sector',this.value)"><option value="">업권 전체</option></select>
+          <select id="rate-sort" onchange="setRateState('sort',this.value)">
+            <option value="rate">금리 높은 순</option>
+            <option value="up">전월 대비 상승 순</option>
+            <option value="down">전월 대비 하락 순</option>
+            <option value="name">사업자명 순</option>
+          </select>
+          <input type="text" id="rate-q" placeholder="🔍 사업자명" oninput="setRateState('q',this.value)">
+          <span class="rate-mode" id="rate-mode">
+            <button class="active" data-v="month" onclick="setRateState('mode','month')">월 조회</button>
+            <button data-v="trend" onclick="setRateState('mode','trend')">월별 추이표</button>
+          </span>
+        </div>
+        <div class="rate-kpis" id="rate-kpis"></div>
+        <div class="table-wrap" id="rate-table-wrap"></div>
+        <div class="rate-note" id="rate-note"></div>
       </div>
     </div>
 
@@ -756,6 +837,9 @@
   <button class="bottom-nav-btn" id="bnav-attendance" onclick="switchView('attendance','bottom')">
     <span class="bn-icon">📅</span><span>근태</span>
   </button>
+  <button class="bottom-nav-btn" id="bnav-rates" onclick="switchView('rates','bottom')">
+    <span class="bn-icon">💹</span><span>공시이율</span>
+  </button>
 </nav>
 
 <script>
@@ -892,6 +976,7 @@ function getConfig() {
 // 열려있으면 인증 없이 전체 데이터가 그대로 노출되는 문제가 있어서 제거함.
 async function loadData() {
   setLoading(true, '데이터 불러오는 중...');
+  RATES = null; if (typeof currentView !== 'undefined' && currentView === 'rates') ensureRates(true);   // 새로고침 시 공시이율도 다시 조회
   const cfg = getConfig();
   if (!cfg.sheetId) {
     setLoading(false);
@@ -1678,7 +1763,7 @@ function switchDetailTab(tab, el) {
 }
 
 // ── 뷰 전환 ──
-const VIEW_TITLES = { overview: '요약', table: '팀장 현황', log: '활동일지', orgs: '단체 현황', attendance: '근태' };
+const VIEW_TITLES = { overview: '요약', table: '팀장 현황', log: '활동일지', orgs: '단체 현황', attendance: '근태', rates: '퇴직연금 공시이율' };
 
 function switchView(view, from) {
   currentView = view;
@@ -1695,8 +1780,8 @@ function switchView(view, from) {
   document.getElementById('view-' + view).classList.add('active');
   document.getElementById('page-title').textContent = VIEW_TITLES[view];
 
-  document.getElementById('metrics-row').style.display = (view === 'orgs') ? 'none' : 'grid';
-  document.getElementById('week-select').style.display = (view === 'log' || view === 'orgs') ? 'none' : '';
+  document.getElementById('metrics-row').style.display = (view === 'orgs' || view === 'rates') ? 'none' : 'grid';
+  document.getElementById('week-select').style.display = (view === 'log' || view === 'orgs' || view === 'rates') ? 'none' : '';
   updateWeekLabels();
 
   if (view === 'overview') {
@@ -1714,6 +1799,188 @@ function switchView(view, from) {
     applyLogFilter();
   }
   if (view === 'orgs')       renderOrgTable();
+  if (view === 'rates')      ensureRates();
+}
+
+// ══════════════════════════════════════════════════════════
+//  퇴직연금 월별 공시이율 (시트 "공시이율" 탭 → Apps Script getRates → 여기서 조회)
+//  행 형식: [기준월 'YYYY-MM', 제도, 업권, 사업자, 신용등급, 만기(년), 금리(%)]
+// ══════════════════════════════════════════════════════════
+let RATES = null, RATE_IDX = {}, RATE_MONTHS = [], RATE_LOADING = false, RATE_ERR = '';
+const rateState = { month: '', scheme: 'DB', term: '1', sector: '', q: '', sort: 'rate', mode: 'month' };
+const rateOpen = new Set();
+const r2 = v => Math.round(v * 100) / 100;
+const rMonthLabel = m => m.slice(0, 4) + '년 ' + Number(m.slice(5)) + '월';
+const rMonthShort = m => Number(m.slice(5)) + '월';
+function ratePrevMonth(m) { let y = +m.slice(0, 4), mo = +m.slice(5) - 1; if (mo < 1) { y--; mo = 12; } return y + '-' + String(mo).padStart(2, '0'); }
+const rKey = (scheme, name, term) => scheme + '|' + name + '|' + term;
+const isHanwha = name => String(name).startsWith('한화');
+const fmtRate = v => (v === null || v === undefined) ? '-' : v.toFixed(2);
+function fmtDiff(d) {
+  if (d === null || d === undefined) return '<span class="rate-flat">-</span>';
+  if (d > 0) return '<span class="rate-up">▲ ' + d.toFixed(2) + '</span>';
+  if (d < 0) return '<span class="rate-down">▼ ' + Math.abs(d).toFixed(2) + '</span>';
+  return '<span class="rate-flat">― 0.00</span>';
+}
+
+async function ensureRates(force) {
+  if (RATE_LOADING || (RATES && !force)) { renderRates(); return; }
+  RATE_LOADING = true; RATE_ERR = ''; renderRates();
+  try {
+    const res = await fetch(SCRIPT_URL + '?action=getRates&' + ADMIN_QS + '&t=' + Date.now());
+    const txt = await res.text(); let json;
+    try { json = JSON.parse(txt); } catch (e) { throw new Error('서버가 공시이율 조회(getRates)를 아직 지원하지 않습니다. Apps Script 배포를 확인해 주세요.'); }
+    if (json && json.error) throw new Error(json.error === 'unauthorized' ? '조회 권한이 없습니다.' : json.error);
+    if (!Array.isArray(json)) throw new Error('공시이율 데이터 형식이 올바르지 않습니다.');
+    RATES = json.filter(r => Array.isArray(r) && r[0] && r[3]).map(r => ({ m: String(r[0]).slice(0, 7), scheme: String(r[1]), sector: String(r[2]), name: String(r[3]), grade: String(r[4] || ''), term: String(r[5]), rate: (r[6] === null || r[6] === '' || r[6] === undefined || isNaN(+r[6])) ? null : r2(+r[6]) }));
+    RATE_IDX = {};
+    RATES.forEach(r => { const k = rKey(r.scheme, r.name, r.term); (RATE_IDX[k] = RATE_IDX[k] || {})[r.m] = r; });
+    RATE_MONTHS = [...new Set(RATES.map(r => r.m))].sort();
+    if (!rateState.month || !RATE_MONTHS.includes(rateState.month)) rateState.month = RATE_MONTHS[RATE_MONTHS.length - 1] || '';
+    const secs = [...new Set(RATES.map(r => r.sector))];
+    const order = ['생보', '손보', '증권', '은행', '저축은행', '기타'];
+    secs.sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
+    document.getElementById('rate-sector').innerHTML = '<option value="">업권 전체</option>' + secs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    document.getElementById('rate-month').innerHTML = [...RATE_MONTHS].reverse().map(m => `<option value="${m}">${rMonthLabel(m)}</option>`).join('');
+  } catch (e) { RATES = null; RATE_ERR = e.message || String(e); }
+  RATE_LOADING = false; renderRates();
+}
+
+function setRateState(key, val) {
+  rateState[key] = val;
+  if (key === 'scheme') document.querySelectorAll('#rate-scheme-tabs .tab').forEach(t => t.classList.toggle('active', t.dataset.v === val));
+  if (key === 'mode') document.querySelectorAll('#rate-mode button').forEach(b => b.classList.toggle('active', b.dataset.v === val));
+  renderRates();
+}
+
+// 선택 조건(제도·만기·월)의 행 + 전월 비교값
+function rateRows() {
+  const { month, scheme, term } = rateState, pm = ratePrevMonth(month), hasPrev = RATE_MONTHS.includes(pm);
+  const base = RATES.filter(r => r.m === month && r.scheme === scheme && r.term === term).map(r => {
+    const p = (RATE_IDX[rKey(r.scheme, r.name, r.term)] || {})[pm];
+    const prev = p ? p.rate : null;
+    const diff = (r.rate !== null && prev !== null) ? r2(r.rate - prev) : null;
+    const isNew = hasPrev && r.rate !== null && !p;       // 전월 행 자체가 없음 → 신규
+    return { ...r, prev, diff, isNew };
+  });
+  // 순위: 같은 금리는 같은 순위 (업권 필터와 무관, 제도·만기 전체 기준)
+  const rated = base.filter(r => r.rate !== null).sort((a, b) => b.rate - a.rate);
+  rated.forEach((r, i) => { r.rank = (i > 0 && rated[i - 1].rate === r.rate) ? rated[i - 1].rank : i + 1; });
+  return { base, ratedCount: rated.length, hasPrev, pm };
+}
+
+function renderRates() {
+  const wrap = document.getElementById('rate-table-wrap'), kpis = document.getElementById('rate-kpis'), note = document.getElementById('rate-note'), sub = document.getElementById('rate-sub');
+  if (RATE_LOADING) { kpis.innerHTML = ''; note.textContent = ''; wrap.innerHTML = '<div class="rate-empty">불러오는 중...</div>'; return; }
+  if (!RATES) {
+    kpis.innerHTML = ''; note.textContent = ''; sub.textContent = '';
+    wrap.innerHTML = '<div class="rate-empty">' + esc(RATE_ERR || '공시이율 데이터를 불러오지 못했습니다.') + '<br><button class="sync-btn" style="width:auto;padding:6px 14px;margin-top:10px" onclick="ensureRates(true)">다시 시도</button></div>';
+    return;
+  }
+  if (!RATES.length) { kpis.innerHTML = ''; wrap.innerHTML = '<div class="rate-empty">적재된 공시이율이 없습니다.<br>구글시트 "공시이율" 탭에 월별 데이터를 붙여넣어 주세요.</div>'; return; }
+  sub.textContent = `${rMonthLabel(rateState.month)} 기준 · 적재 ${RATE_MONTHS.length}개월 (${rMonthShort(RATE_MONTHS[0])}~${rMonthShort(RATE_MONTHS[RATE_MONTHS.length - 1])})`;
+  document.getElementById('rate-month').value = rateState.month;
+  document.getElementById('rate-term').value = rateState.term;
+  document.getElementById('rate-sector').value = rateState.sector;
+  document.getElementById('rate-sort').value = rateState.sort;
+  document.getElementById('rate-sort').style.display = rateState.mode === 'month' ? '' : 'none';
+  document.getElementById('rate-month').style.display = rateState.mode === 'month' ? '' : 'none';
+  if (rateState.mode === 'trend') return renderRateTrend();
+
+  const { base, ratedCount, hasPrev, pm } = rateRows();
+  const q = rateState.q.trim().toLowerCase();
+  let rows = base.filter(r => (!rateState.sector || r.sector === rateState.sector) && (!q || r.name.toLowerCase().includes(q)));
+  const s = rateState.sort;
+  rows.sort((a, b) => {
+    const na = a.rate === null, nb = b.rate === null; if (na !== nb) return na ? 1 : -1;
+    if (s === 'name') return a.name.localeCompare(b.name, 'ko');
+    if (s === 'up' || s === 'down') { const da = a.diff, db = b.diff; if ((da === null) !== (db === null)) return da === null ? 1 : -1; const c = s === 'up' ? (db - da) : (da - db); if (c) return c; }
+    return (b.rate ?? -1) - (a.rate ?? -1) || a.name.localeCompare(b.name, 'ko');
+  });
+
+  // KPI
+  const withRate = rows.filter(r => r.rate !== null), withDiff = rows.filter(r => r.diff !== null);
+  const avg = withRate.length ? r2(withRate.reduce((a, r) => a + r.rate, 0) / withRate.length) : null;
+  const avgDiff = withDiff.length ? r2(withDiff.reduce((a, r) => a + r.diff, 0) / withDiff.length) : null;
+  const top = withRate.slice().sort((a, b) => b.rate - a.rate)[0];
+  const topN = top ? withRate.filter(r => r.rate === top.rate) : [];
+  const hw = base.find(r => r.name === '한화생명');
+  const up = withDiff.filter(r => r.diff > 0).length, dn = withDiff.filter(r => r.diff < 0).length, eq = withDiff.length - up - dn, nw = rows.filter(r => r.isNew).length;
+  kpis.innerHTML =
+    `<div class="rate-kpi"><div class="k-l">평균 금리 (${withRate.length}곳)</div><div class="k-v">${avg === null ? '-' : avg.toFixed(2) + '%'}</div><div class="k-s">${hasPrev ? '전월 대비 ' + (avgDiff === null ? '-' : fmtDiff(avgDiff) + '%p') + '<br>(전월과 비교 가능한 ' + withDiff.length + '곳 기준)' : '전월(' + rMonthLabel(pm) + ') 데이터 없음'}</div></div>` +
+    `<div class="rate-kpi"><div class="k-l">최고 금리</div><div class="k-v">${top ? top.rate.toFixed(2) + '%' : '-'}</div><div class="k-s">${top ? esc(top.name) + (topN.length > 1 ? ' 외 ' + (topN.length - 1) + '곳' : '') : ''}</div></div>` +
+    `<div class="rate-kpi"><div class="k-l">한화생명</div><div class="k-v">${hw && hw.rate !== null ? hw.rate.toFixed(2) + '%' : '-'}</div><div class="k-s">${hw && hw.rate !== null ? '전체 ' + ratedCount + '곳 중 ' + hw.rank + '위 · 전월 ' + (hw.diff === null ? '-' : fmtDiff(hw.diff) + '%p') + (top && top.rate !== hw.rate ? '<br>최고 대비 ' + r2(hw.rate - top.rate).toFixed(2) + '%p' : '') : '해당 조건 데이터 없음'}</div></div>` +
+    `<div class="rate-kpi"><div class="k-l">전월 대비 변동</div><div class="k-v" style="font-size:15px;line-height:1.6"><span class="rate-up">▲ ${up}</span> &nbsp;<span class="rate-down">▼ ${dn}</span> &nbsp;<span class="rate-flat">― ${eq}</span></div><div class="k-s">${hasPrev ? '상승 · 하락 · 동일' + (nw ? ' · 신규 ' + nw + '곳' : '') : '비교할 전월 없음'}</div></div>`;
+
+  if (!rows.length) { wrap.innerHTML = '<div class="rate-empty">조건에 맞는 사업자가 없습니다.</div>'; note.textContent = ''; return; }
+  const sorted = rows;
+  wrap.innerHTML = '<table class="rate-table"><thead><tr><th class="num">순위</th><th>사업자</th><th class="num">금리(%)</th><th class="num">전월(%)</th><th class="num">전월 대비</th></tr></thead><tbody>' +
+    sorted.map(r => {
+      const id = rKey(r.scheme, r.name, r.term);
+      const open = rateOpen.has(id);
+      const diffCell = r.isNew ? '<span class="badge badge-new">신규</span>' : fmtDiff(r.diff);
+      return `<tr class="rate-row${isHanwha(r.name) ? ' hanwha' : ''}" onclick="toggleRateDetail('${esc(id).replace(/'/g, "\\'")}')">` +
+        `<td class="num">${r.rank || '-'}</td>` +
+        `<td class="rt-name">${esc(r.name)}${isHanwha(r.name) ? '<span class="badge badge-hanwha">한화</span>' : ''}<div class="rt-sub">${esc(r.sector)}${r.grade ? ' · ' + esc(r.grade) : ''}</div></td>` +
+        `<td class="num rate-val">${fmtRate(r.rate)}</td><td class="num">${fmtRate(r.prev)}</td><td class="num">${diffCell}</td></tr>` +
+        (open ? `<tr class="rate-detail"><td colspan="5">${rateDetailHtml(r)}</td></tr>` : '');
+    }).join('') + '</tbody></table>';
+  note.innerHTML = '사업자를 누르면 월별 추이가 펼쳐집니다. 변동은 ' + (hasPrev ? rMonthLabel(pm) + ' 대비이며, ' : '') + '<span class="rate-up">▲ 상승</span> · <span class="rate-down">▼ 하락</span>입니다. 금리가 비어 있으면 해당 만기 상품을 공시하지 않은 것입니다.';
+}
+
+function toggleRateDetail(id) { rateOpen.has(id) ? rateOpen.delete(id) : rateOpen.add(id); renderRates(); }
+
+function rateDetailHtml(r) {
+  const series = RATE_MONTHS.map(m => { const x = (RATE_IDX[rKey(r.scheme, r.name, r.term)] || {})[m]; return { m, rate: x ? x.rate : null }; });
+  const vals = series.map(s => s.rate).filter(v => v !== null);
+  if (!vals.length) return '<div class="rate-flat">공시 이력이 없습니다.</div>';
+  const mn = Math.min(...vals), mx = Math.max(...vals), W = 320, H = 64, pad = 6, span = (mx - mn) || 1;
+  const pts = series.map((s, i) => s.rate === null ? null : [pad + i * (W - 2 * pad) / Math.max(1, series.length - 1), H - pad - (s.rate - mn) / span * (H - 2 * pad)]);
+  let path = '', pen = false; pts.forEach(p => { if (!p) { pen = false; return; } path += (pen ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ' '; pen = true; });
+  const dots = pts.map((p, i) => p ? `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${series[i].m === rateState.month ? 4 : 2.5}" fill="${series[i].m === rateState.month ? '#1e4fa3' : '#9b9b98'}"/>` : '').join('');
+  const chips = series.map((s, i) => { const prev = i ? series[i - 1].rate : null; const d = (s.rate !== null && prev !== null) ? r2(s.rate - prev) : null;
+    return `<div class="rate-chip" style="${s.m === rateState.month ? 'border-color:var(--blue);background:var(--blue-bg)' : ''}">${rMonthShort(s.m)}<b>${fmtRate(s.rate)}</b>${i ? fmtDiff(d) : '<span class="rate-flat">&nbsp;</span>'}</div>`; }).join('');
+  return `<div style="font-size:12px;color:var(--text2)">${esc(r.name)} · ${esc(r.scheme)} · 만기 ${esc(r.term)}년 · 월별 금리(%) 추이 (최저 ${mn.toFixed(2)} ~ 최고 ${mx.toFixed(2)})</div>` +
+    `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:420px;height:auto;margin-top:6px"><path d="${path}" fill="none" stroke="#1e4fa3" stroke-width="1.8"/>${dots}</svg><div class="rate-chips">${chips}</div>`;
+}
+
+// 월별 추이표: 사업자 × 전체 월
+function renderRateTrend() {
+  const wrap = document.getElementById('rate-table-wrap'), kpis = document.getElementById('rate-kpis'), note = document.getElementById('rate-note');
+  const { scheme, term } = rateState, q = rateState.q.trim().toLowerCase();
+  const latest = RATE_MONTHS[RATE_MONTHS.length - 1];
+  let names = [...new Map(RATES.filter(r => r.scheme === scheme && r.term === term).map(r => [r.name, r.sector])).entries()]
+    .filter(([n, sec]) => (!rateState.sector || sec === rateState.sector) && (!q || n.toLowerCase().includes(q)));
+  const cur = n => { const x = (RATE_IDX[rKey(scheme, n, term)] || {})[latest]; return x ? x.rate : null; };
+  names.sort((a, b) => ((cur(b[0]) ?? -1) - (cur(a[0]) ?? -1)) || a[0].localeCompare(b[0], 'ko'));
+  kpis.innerHTML = '';
+  if (!names.length) { wrap.innerHTML = '<div class="rate-empty">조건에 맞는 사업자가 없습니다.</div>'; note.textContent = ''; return; }
+  wrap.innerHTML = '<table class="rate-table rate-trend"><thead><tr><th>사업자</th>' + RATE_MONTHS.map(m => `<th class="num">${rMonthShort(m)}</th>`).join('') + '</tr></thead><tbody>' +
+    names.map(([n, sec]) => {
+      let prev = null;
+      return `<tr class="${isHanwha(n) ? 'hanwha' : ''}"><td class="rt-name">${esc(n)}<div class="rt-sub">${esc(sec)}</div></td>` + RATE_MONTHS.map(m => {
+        const x = (RATE_IDX[rKey(scheme, n, term)] || {})[m], v = x ? x.rate : null;
+        const cls = v === null ? '' : (prev === null || v === prev) ? '' : (v > prev ? 'rate-up' : 'rate-down');
+        const td = `<td class="num ${m === latest ? 'cur' : ''} ${cls}">${fmtRate(v)}</td>`; if (v !== null) prev = v; return td; }).join('') + '</tr>';
+    }).join('') + '</tbody></table>';
+  note.innerHTML = `${esc(scheme)} · 만기 ${esc(term)}년 · ${rMonthLabel(latest)} 금리 높은 순. 셀 색은 직전 공시 월 대비 <span class="rate-up">상승</span> / <span class="rate-down">하락</span>입니다.`;
+}
+
+function exportRatesCSV() {
+  if (!RATES) { alert('불러온 데이터가 없습니다.'); return; }
+  const { scheme, term, month } = rateState;
+  if (rateState.mode === 'trend') {
+    const names = [...new Map(RATES.filter(r => r.scheme === scheme && r.term === term).map(r => [r.name, r.sector])).entries()];
+    const header = ['제도', '만기(년)', '업권', '사업자', ...RATE_MONTHS.map(rMonthLabel)];
+    const rows = names.map(([n, sec]) => [scheme, term, sec, n, ...RATE_MONTHS.map(m => { const x = (RATE_IDX[rKey(scheme, n, term)] || {})[m]; return x && x.rate !== null ? x.rate : ''; })]);
+    exportCSV(header, rows, `공시이율_추이_${scheme}_${term}년.csv`); return;
+  }
+  const { base } = rateRows();
+  const q = rateState.q.trim().toLowerCase();
+  const rows = base.filter(r => (!rateState.sector || r.sector === rateState.sector) && (!q || r.name.toLowerCase().includes(q))).sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1))
+    .map(r => [month, r.scheme, r.term, r.rank || '', r.sector, r.name, r.grade, r.rate ?? '', r.prev ?? '', r.diff ?? (r.isNew ? '신규' : '')]);
+  if (!rows.length) { alert('다운로드할 데이터가 없습니다.'); return; }
+  exportCSV(['기준월', '제도', '만기(년)', '순위', '업권', '사업자', '신용등급', '금리(%)', '전월 금리(%)', '전월 대비(%p)'], rows, `공시이율_${month}_${scheme}_${term}년.csv`);
 }
 
 // ── 주차 레이블 공통 업데이트 ──
