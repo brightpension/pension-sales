@@ -405,6 +405,7 @@
     #view-rates .filter-row select { flex: 1 1 calc(50% - 6px); min-width: 0; font-size: 13px; }
     #view-rates .filter-row input[type="text"] { flex: 1 1 100%; }
     .rate-detail td { padding: 10px 8px !important; }
+    #view-orgs .filter-row select { flex: 1 1 calc(50% - 6px); min-width: 0; font-size: 13px; }
     .sidebar { display: none; }
     .bottom-nav { display: flex; }
 
@@ -752,6 +753,7 @@
           <select id="of-year" onchange="onOrgYearChange()"></select>
           <select id="of-org" onchange="renderOrgTable()"><option value="">단체명</option></select>
           <select id="of-name" onchange="renderOrgTable()"><option value="">영업팀장</option></select>
+          <select id="of-sort" onchange="renderOrgTable()"><option value="recent">최신 활동순</option><option value="total">총활동 많은 순</option></select>
           <button onclick="clearOrgFilter()">초기화</button>
         </div>
 
@@ -1214,6 +1216,14 @@ function renderLogTable() {
 }
 
 // ── 단체별현황 ──
+// "2026. 9. 1. 오후 1:54:03" 형태의 제출시각을 숫자로 (같은 날짜 안에서 누가 더 최근인지 가리는 용도)
+function parseKoTime(s) {
+  const m = String(s || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D+(오전|오후)\s*(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if (!m) { const t = Date.parse(s); return isNaN(t) ? 0 : t; }
+  let h = +m[5] % 12; if (m[4] === '오후') h += 12;
+  return new Date(+m[1], +m[2] - 1, +m[3], h, +m[6], +(m[7] || 0)).getTime();
+}
+
 function computeOrgSummary() {
   const ofOrgEl    = document.getElementById('of-org');
   const ofNameEl   = document.getElementById('of-name');
@@ -1229,7 +1239,7 @@ function computeOrgSummary() {
     if (!map[a.orgName]) map[a.orgName] = {
       orgName: a.orgName, total: 0,
       dinner: 0, lunch: 0, visit: 0, fund: 0,
-      managers: new Set(), lastDate: ''
+      managers: new Set(), lastDate: '', lastSubmit: 0
     };
     const d = map[a.orgName];
     d.total++;
@@ -1239,8 +1249,14 @@ function computeOrgSummary() {
     else if (a.method === '펀드') d.fund++;
     if (a.name) d.managers.add(a.name);
     if (a.actDate > d.lastDate) d.lastDate = a.actDate;
+    const st = parseKoTime(a.submitTime); if (st > d.lastSubmit) d.lastSubmit = st;
   });
-  return Object.values(map).sort((a, b) => b.total - a.total);
+  const sortEl = document.getElementById('of-sort');
+  const byTotal = sortEl && sortEl.value === 'total';
+  // 기본: 최근 활동일이 가장 늦은 단체가 맨 위 → 같은 날이면 나중에 입력된 순 → 그다음 총활동 많은 순
+  return Object.values(map).sort(byTotal
+    ? (a, b) => b.total - a.total || (a.lastDate < b.lastDate ? 1 : -1)
+    : (a, b) => (a.lastDate < b.lastDate ? 1 : a.lastDate > b.lastDate ? -1 : 0) || b.lastSubmit - a.lastSubmit || b.total - a.total);
 }
 
 function renderOrgTable() {
