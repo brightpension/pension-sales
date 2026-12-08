@@ -754,6 +754,7 @@
           <select id="of-org" onchange="renderOrgTable()"><option value="">단체명</option></select>
           <select id="of-name" onchange="renderOrgTable()"><option value="">영업팀장</option></select>
           <select id="of-sort" onchange="renderOrgTable()"><option value="recent">최신 활동순</option><option value="total">총활동 많은 순</option></select>
+          <select id="of-cat" onchange="renderOrgTable()"><option value="">신규/정산 전체</option><option value="신규">신규</option><option value="정산">정산</option></select>
           <button onclick="clearOrgFilter()">초기화</button>
         </div>
 
@@ -1118,7 +1119,7 @@ function onOrgYearChange() {
 }
 
 function clearOrgFilter() {
-  ['of-org', 'of-name'].forEach(id => document.getElementById(id).value = '');
+  ['of-org', 'of-name', 'of-cat'].forEach(id => document.getElementById(id).value = '');
   renderOrgTable();
 }
 
@@ -1239,7 +1240,8 @@ function computeOrgSummary() {
     if (!map[a.orgName]) map[a.orgName] = {
       orgName: a.orgName, total: 0,
       dinner: 0, lunch: 0, visit: 0, fund: 0,
-      managers: new Set(), lastDate: '', lastSubmit: 0
+      managers: new Set(), lastDate: '', lastSubmit: 0,
+      catCount: {}, catLatest: '', catKey: ''
     };
     const d = map[a.orgName];
     d.total++;
@@ -1250,13 +1252,28 @@ function computeOrgSummary() {
     if (a.name) d.managers.add(a.name);
     if (a.actDate > d.lastDate) d.lastDate = a.actDate;
     const st = parseKoTime(a.submitTime); if (st > d.lastSubmit) d.lastSubmit = st;
+    if (a.category) {                       // 단체구분(신규/정산): 가장 최근 활동의 구분을 현재 상태로 본다
+      d.catCount[a.category] = (d.catCount[a.category] || 0) + 1;
+      const ck = a.actDate + '|' + String(st).padStart(15, '0');
+      if (ck > d.catKey) { d.catKey = ck; d.catLatest = a.category; }
+    }
   });
+  const catEl = document.getElementById('of-cat'), catFilter = (catEl && catEl.value) || '';
   const sortEl = document.getElementById('of-sort');
   const byTotal = sortEl && sortEl.value === 'total';
   // 기본: 최근 활동일이 가장 늦은 단체가 맨 위 → 같은 날이면 나중에 입력된 순 → 그다음 총활동 많은 순
-  return Object.values(map).sort(byTotal
+  return Object.values(map).filter(d => !catFilter || d.catLatest === catFilter).sort(byTotal
     ? (a, b) => b.total - a.total || (a.lastDate < b.lastDate ? 1 : -1)
     : (a, b) => (a.lastDate < b.lastDate ? 1 : a.lastDate > b.lastDate ? -1 : 0) || b.lastSubmit - a.lastSubmit || b.total - a.total);
+}
+
+// 단체 구분 배지: 가장 최근 활동 기준. 신규·정산 이력이 섞인 단체는 건수를 작게 덧붙인다.
+function orgCatBadge(d) {
+  if (!d.catLatest) return '';
+  const kinds = Object.keys(d.catCount), mixed = kinds.length > 1;
+  const detail = kinds.map(k => k + ' ' + d.catCount[k]).join(' · ');
+  return ` <span class="badge ${d.catLatest === '신규' ? 'badge-new' : 'badge-method'}" title="${esc(detail)}" style="margin-left:4px">${esc(d.catLatest)}</span>` +
+    (mixed ? `<span class="td-muted" style="font-size:10.5px;margin-left:3px;white-space:nowrap">${esc(kinds.map(k => k + d.catCount[k]).join('·'))}</span>` : '');
 }
 
 function renderOrgTable() {
@@ -1269,7 +1286,7 @@ function renderOrgTable() {
   }
   tbody.innerHTML = orgs.map(d => `
     <tr>
-      <td class="td-name"><a href="org_detail.html?org=${encodeURIComponent(d.orgName)}&year=${getOrgYear()}&admin=${encodeURIComponent(VIEW_KEY)}" style="color:inherit;text-decoration:underline;text-decoration-style:dotted">${esc(d.orgName)}</a></td>
+      <td class="td-name"><a href="org_detail.html?org=${encodeURIComponent(d.orgName)}&year=${getOrgYear()}&admin=${encodeURIComponent(VIEW_KEY)}" style="color:inherit;text-decoration:underline;text-decoration-style:dotted">${esc(d.orgName)}</a>${orgCatBadge(d)}</td>
       <td class="td-muted" style="font-size:12px">${[...d.managers].join(', ')}</td>
       <td style="font-weight:600;text-align:center">${d.total}</td>
       <td style="text-align:center">${d.dinner}</td>
@@ -1283,8 +1300,8 @@ function renderOrgTable() {
 function exportOrgCSV() {
   const orgs = computeOrgSummary();
   if (!orgs.length) { alert('데이터가 없습니다.'); return; }
-  const header = ['단체명','영업팀장','총활동','석식','중식','방문','펀드','최근활동일'];
-  const rows = orgs.map(d => [d.orgName, [...d.managers].join(', '), d.total, d.dinner, d.lunch, d.visit, d.fund, d.lastDate]);
+  const header = ['단체명','구분(최근 기준)','구분별 건수','영업팀장','총활동','석식','중식','방문','펀드','최근활동일'];
+  const rows = orgs.map(d => [d.orgName, d.catLatest, Object.keys(d.catCount).map(k => k + ' ' + d.catCount[k]).join(' / '), [...d.managers].join(', '), d.total, d.dinner, d.lunch, d.visit, d.fund, d.lastDate]);
   exportCSV(header, rows, `단체별현황_${getOrgYear()}년_${new Date().toLocaleDateString('sv')}.csv`);
 }
 
