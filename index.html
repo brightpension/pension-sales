@@ -1912,16 +1912,15 @@ function renderRates() {
 
   if (!rows.length) { wrap.innerHTML = '<div class="rate-empty">조건에 맞는 사업자가 없습니다.</div>'; note.textContent = ''; return; }
   const sorted = rows;
-  wrap.innerHTML = '<table class="rate-table"><thead><tr><th class="num">순위</th><th>사업자</th><th class="num">금리(%)</th><th class="num">전월(%)</th><th class="num">전월 대비</th></tr></thead><tbody>' +
+  wrap.innerHTML = '<table class="rate-table"><thead><tr><th>사업자</th><th class="num">금리(%)</th><th class="num">전월(%)</th><th class="num">전월 대비</th></tr></thead><tbody>' +
     sorted.map(r => {
       const id = rKey(r.scheme, r.name, r.term);
       const open = rateOpen.has(id);
       const diffCell = r.isNew ? '<span class="badge badge-new">신규</span>' : fmtDiff(r.diff);
       return `<tr class="rate-row${isHanwha(r.name) ? ' hanwha' : ''}" onclick="toggleRateDetail('${esc(id).replace(/'/g, "\\'")}')">` +
-        `<td class="num">${r.rank || '-'}</td>` +
         `<td class="rt-name">${esc(r.name)}${isHanwha(r.name) ? '<span class="badge badge-hanwha">한화</span>' : ''}<div class="rt-sub">${esc(r.sector)}${r.grade ? ' · ' + esc(r.grade) : ''}</div></td>` +
         `<td class="num rate-val">${fmtRate(r.rate)}</td><td class="num">${fmtRate(r.prev)}</td><td class="num">${diffCell}</td></tr>` +
-        (open ? `<tr class="rate-detail"><td colspan="5">${rateDetailHtml(r)}</td></tr>` : '');
+        (open ? `<tr class="rate-detail"><td colspan="4">${rateDetailHtml(r)}</td></tr>` : '');
     }).join('') + '</tbody></table>';
   note.innerHTML = '사업자를 누르면 월별 추이가 펼쳐집니다. 변동은 ' + (hasPrev ? rMonthLabel(pm) + ' 대비이며, ' : '') + '<span class="rate-up">▲ 상승</span> · <span class="rate-down">▼ 하락</span>입니다. 금리가 비어 있으면 해당 만기 상품을 공시하지 않은 것입니다.';
 }
@@ -1965,11 +1964,11 @@ function renderHanwhaCards() {
   const kpis = document.getElementById('rate-kpis');
   const { scheme, month } = rateState;
   const cards = ['1', '2', '3', '5'].map(t => {
-    const { base, ratedCount, hasPrev } = rateRows(t);
+    const { base, hasPrev } = rateRows(t);
     const hw = base.find(r => r.name === '한화생명');
     if (!hw || hw.rate === null) return `<div class="rate-kpi"><div class="k-l">한화생명 · ${t}년</div><div class="k-v">-</div><div class="k-s">해당 만기 공시 없음</div></div>`;
     const chg = hasPrev ? (hw.isNew ? '<span class="badge badge-new">신규</span>' : fmtChg(hw.diff, pctChg(hw.rate, hw.prev))) : '<span class="rate-flat">전월 데이터 없음</span>';
-    return `<div class="rate-kpi"><div class="k-l">한화생명 · ${t}년</div><div class="k-v">${hw.rate.toFixed(2)}%</div><div class="k-s">전월 대비 ${chg}<br>${ratedCount}곳 중 ${hw.rank}위${hw.prev !== null ? ' · 전월 ' + hw.prev.toFixed(2) + '%' : ''}</div></div>`;
+    return `<div class="rate-kpi"><div class="k-l">한화생명 · ${t}년</div><div class="k-v">${hw.rate.toFixed(2)}%</div><div class="k-s">전월 대비 ${chg}${hw.prev !== null ? '<br>전월 ' + hw.prev.toFixed(2) + '%' : ''}</div></div>`;
   });
   kpis.innerHTML = cards.join('');
   kpis.dataset.ctx = scheme + ' · ' + rMonthLabel(month);
@@ -2046,9 +2045,9 @@ function exportRatesCSV() {
   const { base } = rateRows();
   const q = rateState.q.trim().toLowerCase();
   const rows = base.filter(r => (!rateState.sector || r.sector === rateState.sector) && (!q || r.name.toLowerCase().includes(q))).sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1))
-    .map(r => [month, r.scheme, r.term, r.rank || '', r.sector, r.name, r.grade, r.rate ?? '', r.prev ?? '', r.diff ?? (r.isNew ? '신규' : '')]);
+    .map(r => [month, r.scheme, r.term, r.sector, r.name, r.grade, r.rate ?? '', r.prev ?? '', r.diff ?? (r.isNew ? '신규' : '')]);
   if (!rows.length) { alert('다운로드할 데이터가 없습니다.'); return; }
-  exportCSV(['기준월', '제도', '만기(년)', '순위', '업권', '사업자', '신용등급', '금리(%)', '전월 금리(%)', '전월 대비(%p)'], rows, `공시이율_${month}_${scheme}_${term}년.csv`);
+  exportCSV(['기준월', '제도', '만기(년)', '업권', '사업자', '신용등급', '금리(%)', '전월 금리(%)', '전월 대비(%p)'], rows, `공시이율_${month}_${scheme}_${term}년.csv`);
 }
 
 // ── 주차 레이블 공통 업데이트 ──
