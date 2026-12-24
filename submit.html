@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>법인사업부 활동</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'none'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<!-- PWA -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="법인사업부 활동">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" id="pwa-manifest">
+<style>
+  :root {
+    --bg: #f2f4f6; --surface: #fff; --border: #e5e8eb; --text: #191f28; --text2: #4e5968; --gray: #626d7b;
+    --ac: #3182f6; --btn: #2272eb; --blue: #1b64da; --blue-bg: #e8f3ff; --red: #d22030; --red-bg: #ffeeee; --amber: #a1500a; --amber-bg: #fff3e0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-family: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background: var(--surface); color: var(--text); font-size: 15px; line-height: 1.5; letter-spacing: -.01em; word-break: keep-all; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; min-height: 100dvh; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+  button { border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+  small { font-size: 13px; color: var(--gray); }
+  .wrap, .page { max-width: 520px; margin: 0 auto; padding: 0 20px; }
+  .page { display: none; } .page.active { display: block; }
+  .hd { padding: 28px 0 24px; }
+  .hd p { font-size: 14px; font-weight: 600; color: var(--gray); margin-bottom: 6px; }
+  .hd h1 { font-size: 24px; line-height: 1.36; font-weight: 700; letter-spacing: -.03em; }
+  .hd em { font-style: normal; color: var(--btn); }
+  .id-missing { display: block; color: var(--red); background: var(--red-bg); border-radius: 14px; padding: 14px 16px; margin-top: 16px; font-weight: 600; }
+  .note { background: var(--amber-bg); color: var(--amber); border-radius: 14px; padding: 12px 16px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+  .note button { flex: none; background: #fff; border-radius: 10px; min-height: 40px; padding: 0 14px; font-size: 14px; font-weight: 600; }
+  .q { padding-bottom: 30px; position: relative; }
+  .q h2 { font-size: 18px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 12px; }
+  .q h2 small { font-weight: 500; }
+  .q > small { display: block; margin-top: 8px; }
+  .in { display: block; width: 100%; min-width: 0; min-height: 54px; background: var(--bg); border: 0; border-radius: 14px; padding: 14px 16px; font-size: 16px; -webkit-appearance: none; appearance: none; }
+  textarea.in { resize: none; min-height: 120px; }
+  .in::placeholder { color: var(--gray); }
+  .o { display: grid; gap: 8px; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
+  .btn-select { background: var(--bg); border-radius: 14px; min-height: 54px; padding: 8px 4px; text-align: center; font-weight: 600; color: var(--text2); line-height: 1.3; }
+  .btn-sub { display: block; font-size: 13px; font-weight: 500; color: var(--blue); }
+  .btn-select.am, .btn-select.sel-vac, .btn-select.sel-trip { background: var(--btn); color: #fff; }
+  .btn-select.am .btn-sub, .btn-select.sel-vac .btn-sub, .btn-select.sel-trip .btn-sub { color: #fff; }
+  #org-dropdown { display: none; position: absolute; left: 0; right: 0; z-index: 100; background: #fff; border-radius: 16px; box-shadow: 0 8px 28px rgba(25,31,40,.16); max-height: 260px; overflow-y: auto; margin-top: 6px; padding: 6px; }
+  #org-ask { background: var(--bg); border-radius: 16px; padding: 16px; margin-top: 8px; }
+  #org-ask[hidden] { display: none; }
+  #org-ask b { display: block; font-size: 16px; font-weight: 700; } #org-ask small { display: block; margin: 2px 0 12px; }
+  #org-ask button { display: block; width: 100%; min-height: 48px; padding: 10px 14px; margin-top: 8px; border-radius: 12px; background: #fff; font-weight: 600; }
+  #org-ask button.y { background: var(--btn); color: #fff; }
+  #org-dropdown div { padding: 12px; border-radius: 10px; cursor: pointer; }
+  .cta { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; border-radius: 16px; background: var(--btn); color: #fff; font-size: 17px; font-weight: 700; }
+  .cta:disabled { background: #dfe3e8; color: var(--gray); }
+  .cta.t { background: none; color: var(--gray); font-size: 15px; font-weight: 600; min-height: 48px; margin-top: 4px; }
+  .spinner, .ls { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(98,109,123,.3); border-top-color: currentColor; border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #success-view { display: none; padding-top: 36px; outline: none; }
+  .box { background: var(--bg); border-radius: 20px; padding: 20px; margin-bottom: 12px; }
+  .box b { font-size: 22px; letter-spacing: -.02em; }
+  .prog { height: 12px; border-radius: 6px; background: #dfe3e8; overflow: hidden; margin: 12px 0 0; }
+  .prog i { display: block; height: 100%; border-radius: 6px; background: var(--ac); }
+  .detail-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 6px 0; }
+  .dk { color: var(--gray); } .dv { font-weight: 600; white-space: pre-wrap; }
+  .week-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .week-nav button, .gb { min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--bg); font-size: 14px; font-weight: 600; color: var(--text2); }
+  select.gb { border: 0; }
+  .week-nav button:disabled { opacity: .4; }
+  .week-nav-label { font-size: 16px; font-weight: 700; }
+  .act-item { padding: 16px 0; border-bottom: 1px solid var(--border); }
+  .act-item:last-child { border-bottom: 0; }
+  .top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .top b { font-size: 16px; font-weight: 600; } .top > span:last-child { flex: none; font-weight: 600; }
+  .act-item small { display: block; }
+  .act-item p { white-space: pre-wrap; color: var(--text2); margin-top: 4px; }
+  .badge { display: inline-block; font-size: 13px; font-weight: 600; color: var(--text2); background: var(--bg); border-radius: 7px; padding: 0 7px; }
+  .badge.n { background: var(--blue-bg); color: var(--blue); }
+  .act-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .btn-edit, .btn-del-act { min-height: 40px; padding: 0 14px; border-radius: 10px; background: var(--bg); font-size: 14px; font-weight: 600; color: var(--text2); }
+  .btn-del-act { color: var(--red); }
+  .att-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; min-height: 60px; }
+  .att-item b { font-weight: 600; } .att-item small { display: block; }
+  .att-item > span:last-child { flex: none; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .no-data, .loading-wrap { text-align: center; padding: 36px 8px; color: var(--gray); font-size: 14px; }
+  .sec { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 28px 0 6px; }
+  .sec h2 { font-size: 18px; letter-spacing: -.02em; }
+  .tab-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 200; background: #fff; box-shadow: 0 -1px 0 var(--border); border-radius: 20px 20px 0 0; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); }
+  .tab-bar > div { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .tab-btn { min-height: 54px; font-size: 15px; font-weight: 600; color: var(--gray); }
+  .tab-btn.active { color: var(--blue); font-weight: 700; }
+  @media (max-width: 340px) { .wrap, .page { padding: 0 16px; } .btn-select { font-size: 14px; } }
+</style>
+</head>
+<body>
+
+<div class="wrap"><div id="identity-bar"></div><div id="sync-banner" class="note" style="display:none"></div></div>
+
+<main>
+<div id="page-input" class="page active">
+  <div id="form-view">
+    <div class="hd"><p class="me"></p><h1 id="form-title">오늘 어떤 <em>활동</em>을<br>했나요?</h1></div>
+    <div class="note" id="edit-banner" style="display:none;margin:-8px 0 24px"><span>저장한 기록을 고치고 있어요</span><button onclick="cancelEdit()">취소</button></div>
+    <div class="q"><div class="o" style="--n:4" role="group" aria-label="활동 방식">
+      <button class="btn-select" data-method="방문" data-score="1" onclick="selectMethod(this)">방문<span class="btn-sub">+1점</span></button>
+      <button class="btn-select" data-method="펀드" data-score="1" onclick="selectMethod(this)">펀드<span class="btn-sub">+1점</span></button>
+      <button class="btn-select" data-method="중식" data-score="2" onclick="selectMethod(this)">중식<span class="btn-sub">+2점</span></button>
+      <button class="btn-select" data-method="석식" data-score="3" onclick="selectMethod(this)">석식<span class="btn-sub">+3점</span></button>
+    </div></div>
+    <div class="q"><h2><label for="act-date">언제 했나요?</label></h2><input type="date" id="act-date" class="in" onchange="checkDateBlock()">
+      <div class="note" id="vacation-block-banner" style="display:none">이 날은 1일 휴가로 등록돼 있어서 활동을 기록할 수 없어요.</div></div>
+    <div class="q"><h2><label for="org-name">어느 단체인가요?</label></h2>
+      <input type="text" id="org-name" class="in" placeholder="단체명" maxlength="50" autocomplete="off" oninput="onOrgInput()" onfocus="onOrgInput()" onblur="onOrgBlur()" onkeydown="onOrgKey(event)">
+      <div id="org-dropdown"></div>
+      <div id="org-ask" role="group" aria-live="polite" hidden></div></div>
+    <div class="q"><h2>신규인가요, 정산인가요?</h2><div class="o" style="--n:2">
+      <button class="btn-select" data-category="신규" onclick="selectCategory(this)">신규</button><button class="btn-select" data-category="정산" onclick="selectCategory(this)">정산</button></div></div>
+    <div class="q"><h2>어떤 제도인가요? <small>여러 개 선택</small></h2><div class="o" id="scheme-group"></div></div>
+    <div class="q"><h2><label for="contact">누구를 만났나요?</label></h2><input type="text" id="contact" class="in" placeholder="홍길동 부장" maxlength="100" autocomplete="off">
+      <small>이름과 직책만 적어주세요. 여러 명이면 쉼표로 나눠 적어요.</small></div>
+    <div class="q" style="padding-bottom:20px"><h2><label for="content">무슨 이야기를 했나요?</label></h2><textarea id="content" class="in" placeholder="활동 내용을 간단히 적어주세요" maxlength="700" oninput="updateContentCounter()"></textarea>
+      <small id="content-counter" style="text-align:right">0/700자</small></div>
+    <button class="cta" id="submit-btn" onclick="submitForm()" disabled>기록하기</button>
+  </div>
+  <div id="success-view" tabindex="-1">
+    <div class="hd"><p id="success-sub"></p><h1 id="success-title"></h1></div>
+    <div class="box" id="success-score"></div>
+    <div class="box" id="submitted-rows"></div>
+    <button class="cta" onclick="resetForm()">하나 더 기록하기</button>
+    <button class="cta t" onclick="switchTab('records')">내 기록 보기</button>
+  </div>
+</div>
+
+<div id="page-records" class="page">
+  <div class="hd"><p class="me"></p><h1>내 <em>기록</em></h1></div>
+  <div class="week-nav"><button onclick="changeWeek(-1)">이전 주</button><span class="week-nav-label" id="week-nav-label">이번 주</span><button id="next-week-btn" onclick="changeWeek(1)">다음 주</button></div>
+  <div id="records-content"></div>
+  <div class="o" style="--n:2;padding:16px 0"><button class="gb" onclick="downloadMyCSV('week')">이 주 CSV 받기</button><button class="gb" onclick="downloadMyCSV('all')">전체 CSV 받기</button></div>
+</div>
+
+<div id="page-att" class="page">
+  <div class="hd"><p class="me"></p><h1><em>휴가</em>나 <em>출장</em>이<br>있나요?</h1></div>
+  <div class="q"><h2><label for="att-date">언제인가요?</label></h2><input type="date" id="att-date" class="in"></div>
+  <div class="q"><h2>휴가 <small>목표 점수에서 빠져요</small></h2><div class="o">
+    <button class="btn-select" data-att="1일 휴가" data-deduct="5" data-group="vac" onclick="selectAttType(this)">1일 휴가<span class="btn-sub">−5점</span></button>
+    <button class="btn-select" data-att="오전 반차" data-deduct="2.5" data-group="vac" onclick="selectAttType(this)">오전 반차<span class="btn-sub">−2.5점</span></button>
+    <button class="btn-select" data-att="오후 반차" data-deduct="2.5" data-group="vac" onclick="selectAttType(this)">오후 반차<span class="btn-sub">−2.5점</span></button>
+    <button class="btn-select" data-att="오전 반반차" data-deduct="1.25" data-group="vac" onclick="selectAttType(this)">오전 반반차<span class="btn-sub">−1.25점</span></button>
+    <button class="btn-select" data-att="오후 반반차" data-deduct="1.25" data-group="vac" onclick="selectAttType(this)">오후 반반차<span class="btn-sub">−1.25점</span></button></div></div>
+  <div class="q"><h2>출장 <small>기록만 남아요</small></h2><div class="o">
+    <button class="btn-select" data-att="1일 출장" data-deduct="0" data-group="trip" onclick="selectAttType(this)">1일 출장</button>
+    <button class="btn-select" data-att="오전 출장" data-deduct="0" data-group="trip" onclick="selectAttType(this)">오전 출장</button>
+    <button class="btn-select" data-att="오후 출장" data-deduct="0" data-group="trip" onclick="selectAttType(this)">오후 출장</button></div></div>
+  <button class="cta" id="att-submit-btn" onclick="submitAtt()" disabled>등록하기</button>
+  <div class="sec"><h2>내 근태 기록</h2><select id="att-month-select" class="gb" aria-label="월" onchange="renderAttRecordsForMonth()"></select></div>
+  <div id="att-records"></div>
+</div>
+</main>
+
+<nav class="tab-bar"><div>
+  <button class="tab-btn active" id="tab-input" onclick="switchTab('input')">활동 기록</button>
+  <button class="tab-btn" id="tab-records" onclick="switchTab('records')">내 기록</button>
+  <button class="tab-btn" id="tab-att" onclick="switchTab('att')">근태</button>
+</div></nav>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxIYOlk1xXVCuGZAstkjSApzPSB4fo9RCGi0ABtBQ5GTSxkcdnkKPFd2dAzOHKIoN9d/exec';
+// 조회 요청도 POST 본문으로 보내 키가 주소에 남지 않게 한다
+async function api(action, params) {
+  const res = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action, ...params }) });
+  return res.json();
+}
+
+const params = new URLSearchParams(location.search);
+// 새 링크는 #k=키 하나뿐이다. 이름과 소속은 서버에서 받아 이 기기에 적어 둔다. 예전 링크도 그대로 열린다.
+const KEY  = new URLSearchParams(location.hash.slice(1)).get('k') || params.get('key') || '';
+const ME_KEY = 'sp_me_v1';
+let ME = { name: params.get('name') || '', org: params.get('org') || '', role: params.get('role') || '' };
+if (!ME.name && KEY) try { const m = JSON.parse(localStorage.getItem(ME_KEY) || 'null'); if (m && m.id === KEY.slice(-6)) ME = m; } catch(e) {}
+const NAME = ME.name, ORG = ME.org, ROLE = ME.role;
+if (KEY && location.search) history.replaceState(null, '', location.pathname + '#k=' + encodeURIComponent(KEY));   // 주소창에서 이름과 소속을 지운다
+window.addEventListener('hashchange', () => location.reload());
+(async () => {
+  if (!KEY) return;
+  let m; try { m = await api('getMe', { key: KEY }); } catch(e) { m = null; }
+  const bar = document.getElementById('identity-bar'), say = t => { if (!NAME) bar.innerHTML = '<span class="id-missing">' + t + '</span>'; };
+  if (!m) return say('연결하지 못했어요. 잠시 후 새로고침해 주세요');
+  if (!m.name) { try { localStorage.removeItem(ME_KEY); } catch(e) {} return say('쓸 수 없는 링크예요. 담당자에게 새 링크를 요청해 주세요'); }
+  const next = { id: KEY.slice(-6), name: m.name, org: m.org, role: m.role };
+  try { localStorage.setItem(ME_KEY, JSON.stringify(next)); } catch(e) { return say('이 브라우저에서는 열 수 없어요. 크롬이나 사파리로 열어 주세요'); }
+  if (!NAME) location.reload();                               // 처음 여는 기기에서만 한 번 다시 그린다
+})();
+
+if (!NAME || !KEY) document.getElementById('identity-bar').innerHTML = '<span class="id-missing">' + (KEY ? '불러오고 있어요' : '전달받은 개인 링크로 접속해 주세요') + '</span>';
+document.querySelectorAll('.me').forEach(el => { el.textContent = [NAME && NAME + ' ' + ROLE, ORG].filter(Boolean).join(', '); });
+
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
+function todayStr() { return new Date().toLocaleDateString('sv'); }
+document.getElementById('act-date').value = todayStr();
+document.getElementById('att-date').value = todayStr();
+let dateBlocked = false;
+checkDateBlock();
+
+// ── 제도 옵션 (EB사업단은 취급 상품이 달라 별도 목록) ──
+const SCHEME_OPTIONS = ORG === 'EB사업단'
+  ? ['IRP', '개인연금', '단체상해', '토탈마케팅']
+  : ['DB', 'DC', 'IRP', '미도입', '토탈마케팅'];
+document.getElementById('scheme-group').innerHTML = SCHEME_OPTIONS
+  .map(s => `<button class="btn-select" data-scheme="${s}" onclick="selectScheme(this)">${s}</button>`)
+  .join('');
+
+function updateContentCounter() {
+  const len = document.getElementById('content').value.length;
+  document.getElementById('content-counter').textContent = len + '/700자';
+}
+
+// 한국 공휴일(대체공휴일 포함, 2026~2027) — 매년 초 다음 해 날짜를 추가해줘야 함
+const KR_HOLIDAYS = new Set([
+  '2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-01','2026-03-02',
+  '2026-05-05','2026-05-24','2026-05-25','2026-06-06','2026-07-17','2026-08-15','2026-08-17',
+  '2026-09-24','2026-09-25','2026-09-26','2026-10-03','2026-10-05','2026-10-09','2026-12-25',
+  '2027-01-01','2027-02-06','2027-02-07','2027-02-08','2027-02-09','2027-03-01',
+  '2027-05-05','2027-05-13','2027-06-06','2027-06-07','2027-07-17','2027-08-15','2027-08-16',
+  '2027-09-14','2027-09-15','2027-09-16','2027-10-03','2027-10-04','2027-10-09','2027-10-11','2027-12-25','2027-12-27'
+]);
+function weekStrToMonday(weekStr) {
+  const parts = String(weekStr || '').split('-');
+  if (parts.length !== 2) return null;
+  const yy = parseInt(parts[0]), ww = parseInt(parts[1]);
+  if (isNaN(yy) || isNaN(ww)) return null;
+  const year = 2000 + yy;
+  const jan4 = new Date(year, 0, 4);
+  const week1Mon = new Date(jan4.getTime() - ((jan4.getDay() + 6) % 7) * 86400000);
+  return new Date(week1Mon.getTime() + (ww - 1) * 7 * 86400000);
+}
+function getWeekHolidayDeduction(weekStr) {
+  const monday = weekStrToMonday(weekStr);
+  if (!monday) return 0;
+  let count = 0;
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(monday.getTime() + i * 86400000);
+    const ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    if (KR_HOLIDAYS.has(ds)) count++;
+  }
+  return count * 5;
+}
+function getWeekStr(dateStr) {
+  const d = new Date(String(dateStr || '').slice(0,10) + 'T00:00:00');
+  if (isNaN(d.getTime())) return '';
+  // ISO 8601 기준: 그 날짜가 속한 주의 목요일로 연도/주차를 정한다 (weekStrToLabel과 동일한 기준으로 통일)
+  const dow = (d.getDay() + 6) % 7; // 월=0 ... 일=6
+  const thursday = new Date(d.getTime() + (3 - dow) * 86400000);
+  const isoYear = thursday.getFullYear();
+  const jan4 = new Date(isoYear, 0, 4);
+  const jan4dow = (jan4.getDay() + 6) % 7;
+  const week1Mon = new Date(jan4.getTime() - jan4dow * 86400000);
+  const wk = Math.round((thursday - week1Mon) / (7 * 86400000)) + 1;
+  return String(isoYear).slice(2) + '-' + String(wk).padStart(2, '0');
+}
+// "26-27" → "26년 7월 1주차" (시트 저장 형식)
+function weekStrToLabel(wkStr) {
+  const [yy, ww] = wkStr.split('-').map(Number);
+  const year = 2000 + yy;
+  const jan4 = new Date(year, 0, 4);
+  const week1Mon = new Date(jan4.getTime() - ((jan4.getDay() + 6) % 7) * 86400000);
+  const mon = new Date(week1Mon.getTime() + (ww - 1) * 7 * 86400000);
+  const thu = new Date(mon.getTime() + 3 * 86400000);
+  const month = thu.getMonth() + 1;
+  const firstOfMonth = new Date(thu.getFullYear(), thu.getMonth(), 1);
+  const firstThu = new Date(firstOfMonth.getTime() + ((4 - firstOfMonth.getDay() + 7) % 7) * 86400000);
+  const weekOfMonth = Math.floor((thu - firstThu) / (7 * 86400000)) + 1;
+  return `${yy}년 ${month}월 ${weekOfMonth}주차`;
+}
+
+let currentTab = 'input';
+function switchTab(tab) {
+  currentTab = tab;
+  ['input','records','att'].forEach(t => {
+    document.getElementById('page-' + t).classList.toggle('active', t === tab);
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+  });
+  window.scrollTo(0, 0);
+  if (tab === 'input' && document.getElementById('success-view').style.display === 'block') resetForm();
+  if (tab === 'records') loadRecords();
+  if (tab === 'att') loadAttRecords();
+}
+
+// ── 활동 입력 ──
+let selScore = 0, selMethod = null;
+let selCategory = null, selSchemes = [];
+
+function selectMethod(btn) {
+  document.querySelectorAll('[data-method]').forEach(b => b.classList.remove('am'));
+  selMethod = btn.dataset.method;
+  selScore  = +btn.dataset.score;
+  btn.classList.add('am');
+  updateScore(); checkReady();
+}
+function selectCategory(btn) {
+  document.querySelectorAll('[data-category]').forEach(b => b.classList.remove('am'));
+  selCategory = btn.dataset.category;
+  btn.classList.add('am');
+}
+function selectScheme(btn) {
+  const v = btn.dataset.scheme;
+  const idx = selSchemes.indexOf(v);
+  if (idx === -1) { selSchemes.push(v); btn.classList.add('am'); }
+  else { selSchemes.splice(idx, 1); btn.classList.remove('am'); }
+}
+function updateScore() {
+  // 활동 입력 화면의 점수 미리보기 카드는 제거됨 (제출 후 완료 화면에서 점수 확인 가능)
+}
+function checkReady() {
+  document.getElementById('submit-btn').disabled = !(NAME && KEY && selMethod) || dateBlocked;
+}
+
+// ── 휴가일 활동 입력 차단 (1일 휴가로 등록된 날짜는 활동 등록 불가) ──
+async function checkDateBlock() {
+  const dateStr = document.getElementById('act-date').value;
+  const banner  = document.getElementById('vacation-block-banner');
+  if (!dateStr || !NAME || !KEY) { dateBlocked = false; banner.style.display = 'none'; checkReady(); return; }
+  try {
+    const rows = await api('getAttendance', { name: NAME, key: KEY });
+    dateBlocked = Array.isArray(rows) && rows.some(r => r.name === NAME && String(r.date) === dateStr && r.label === '1일 휴가');
+  } catch(e) { dateBlocked = false; }
+  banner.style.display = dateBlocked ? 'flex' : 'none';
+  checkReady();
+}
+
+// ── 단체명 자동완성 ──
+let orgNames = [], orgFocusIdx = -1;
+async function loadOrgNames() {
+  try {
+    // 전체 활동을 안 받고, 단체명 목록만 가볍게 조회 (조회 권한 분리)
+    const names = await api('getOrgNames', { name: NAME, key: KEY });
+    orgNames = Array.isArray(names) ? [...names].sort((a,b) => a.localeCompare(b, 'ko')) : [];
+  } catch(e) { orgNames = []; }
+}
+// 띄어쓰기, 대소문자, (주)를 무시하고 비교한다. 단체명 목록은 처음 열 때 한 번만 받고, 비교는 모두 이 기기 안에서 한다.
+const plainOrg = s => s.replace(/\(주\)|㈜|주식회사|\(유\)|유한회사|\(사\)|\(재\)/g, '').replace(/[\s().,·・\-_/&]/g, '').toLowerCase();
+function oneCharDiff(a, b) {                                   // 한 글자만 다르거나 빠진 경우. 숫자만 다른 이름(1공장, 2공장)은 뺀다.
+  if (a.length > b.length) [a, b] = [b, a];
+  if (a === b || b.length - a.length > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  const same = a.length === b.length;
+  if (a.slice(same ? i + 1 : i) !== b.slice(i + 1)) return false;
+  return !(/\d/.test(b[i] || '') || (same && /\d/.test(a[i] || '')));
+}
+const orgKeep = new Set();                                    // "그대로 쓸게요"라고 답한 이름은 다시 묻지 않는다
+function similarOrg(v) {
+  const p = plainOrg(v);
+  if (!p || orgKeep.has(v) || orgNames.includes(v)) return null;
+  const same = orgNames.find(n => plainOrg(n) === p);
+  if (same) return { name: same, why: '띄어쓰기나 (주)만 다른 단체가 이미 있어요' };
+  const near = p.length >= 4 && orgNames.find(n => { const q = plainOrg(n); return q.length >= 4 && oneCharDiff(p, q); });
+  return near ? { name: near, why: '한 글자만 다른 단체가 이미 있어요' } : null;
+}
+function rememberOrg(v) { if (v && !orgNames.includes(v)) orgNames.push(v); return v; }   // 방금 적은 이름도 다음 입력부터 비교한다
+function hideOrgAsk() { document.getElementById('org-ask').hidden = true; }
+function askOrg() {                                           // 비슷한 단체가 있으면 묻고 true
+  const v = document.getElementById('org-name').value.trim(), s = similarOrg(v), box = document.getElementById('org-ask');
+  if (!s) { hideOrgAsk(); return false; }
+  box.innerHTML = `<b>혹시 ${esc(s.name)}인가요?</b><small>${s.why}</small><button type="button" class="y">네, 그 단체예요</button><button type="button">아니요, ${esc(v)} 그대로 쓸게요</button>`;
+  const [y, n] = box.querySelectorAll('button');
+  y.onclick = () => { selectOrg(s.name); hideOrgAsk(); };
+  n.onclick = () => { orgKeep.add(v); hideOrgAsk(); };
+  box.hidden = false;
+  return true;
+}
+function onOrgInput() {
+  hideOrgAsk();
+  const q = document.getElementById('org-name').value.trim();
+  const box = document.getElementById('org-dropdown');
+  const matches = q ? orgNames.filter(n => n.includes(q) || (plainOrg(q) && plainOrg(n).includes(plainOrg(q)))).slice(0,30) : orgNames.slice(0,30);
+  if (!matches.length) { box.style.display = 'none'; return; }
+  orgFocusIdx = -1;
+  box.innerHTML = matches.map((n,i) => {
+    const escN = esc(n);
+    const hi = q ? escN.replace(esc(q), `<strong style="color:var(--blue)">${esc(q)}</strong>`) : escN;
+    return `<div data-idx="${i}" data-val="${escN}">${hi}</div>`;
+  }).join('');
+  box.style.display = 'block';
+}
+document.getElementById('org-dropdown').addEventListener('mousedown', (e) => {
+  const item = e.target.closest('[data-val]');
+  if (item) selectOrg(item.dataset.val);
+});
+document.getElementById('att-records').addEventListener('click', (e) => {
+  const btn = e.target.closest('.btn-del-act[data-date]');
+  if (btn) deleteAtt(btn.dataset.date, btn.dataset.label, btn.dataset.week);
+});
+function selectOrg(val) {
+  document.getElementById('org-name').value = val;
+  document.getElementById('org-dropdown').style.display = 'none';
+  hideOrgAsk();
+}
+function onOrgBlur() {
+  setTimeout(() => { document.getElementById('org-dropdown').style.display = 'none'; askOrg(); }, 150);
+}
+function onOrgKey(e) {
+  const box = document.getElementById('org-dropdown');
+  const items = box.querySelectorAll('[data-idx]');
+  if (!items.length) return;
+  if (e.key === 'ArrowDown') { orgFocusIdx = Math.min(orgFocusIdx+1, items.length-1); items.forEach((el,i) => el.style.background = i===orgFocusIdx?'var(--blue-bg)':''); e.preventDefault(); }
+  else if (e.key === 'ArrowUp') { orgFocusIdx = Math.max(orgFocusIdx-1,0); items.forEach((el,i) => el.style.background = i===orgFocusIdx?'var(--blue-bg)':''); e.preventDefault(); }
+  else if (e.key === 'Enter' && orgFocusIdx >= 0) { selectOrg(items[orgFocusIdx].dataset.val); e.preventDefault(); }
+  else if (e.key === 'Escape') { box.style.display = 'none'; }
+}
+loadOrgNames();
+
+let lastPayload = null, editMode = false, editSubmitTime = null, editRowId = null;
+
+// ── 전송 헬퍼 (실제 응답을 읽는다) ──
+// Apps Script는 e.postData.contents를 그냥 문자열로 파싱하므로 Content-Type이
+// text/plain이어도 서버 로직엔 영향 없다. text/plain은 CORS 단순요청이라
+// 프리플라이트 없이 나가고, mode:'no-cors'를 쓰지 않으므로 응답을 읽을 수 있다.
+async function postJSON(payload) {
+  try {
+    const res  = await fetch(SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload) });
+    const json = await res.json();
+    return (json && json.ok) ? { ok:true } : { ok:false, error: (json && json.error) || '서버에서 저장 실패로 응답' };
+  } catch(e) { return { ok:false, error:'network' }; }
+}
+async function postForm(paramsObj) {
+  try {
+    const res  = await fetch(SCRIPT_URL, { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: new URLSearchParams(paramsObj) });
+    const json = await res.json();
+    return (json && json.ok) ? { ok:true } : { ok:false, error: (json && json.error) || '서버에서 저장 실패로 응답' };
+  } catch(e) { return { ok:false, error:'network' }; }
+}
+
+// ── 로컬 백업 큐 (제출 유실 방지) ──
+// 정상 응답을 받으면 즉시 큐에서 제거한다. 네트워크 자체가 끊겨 응답을 못 받은
+// 경우(error==='network')에만 큐에 남겨두고, 시트를 재조회해서 실제 반영 여부를
+// 뒤늦게 확인한다 (요청은 갔지만 응답만 못 받았을 수 있어서 무작정 재전송하면
+// 중복 기록이 생길 수 있기 때문).
+const PENDING_KEY = 'sp_pending_queue_v1';
+function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2)); }
+function getPending() { try { return JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); } catch(e) { return []; } }
+function setPending(arr) { localStorage.setItem(PENDING_KEY, JSON.stringify(arr)); renderSyncBanner(); }
+function addPending(item) { const arr = getPending(); arr.push(item); setPending(arr); }
+function removePending(id) { setPending(getPending().filter(p => p.id !== id)); }
+function updatePending(id, patch) { setPending(getPending().map(p => p.id === id ? {...p, ...patch} : p)); }
+
+async function activityExists(payload) {
+  try {
+    const rows = await api('getActivityLog', { name: NAME, key: KEY });
+    return Array.isArray(rows) && rows.some(r => r.name === payload.name && r.actDate === payload.actDate && r.submitTime === payload.submitTime);
+  } catch(e) { return false; }
+}
+async function attendanceExists(payload) {
+  try {
+    const rows = await api('getAttendance', { name: NAME, key: KEY });
+    return Array.isArray(rows) && rows.some(r => r.name === payload.name && String(r.date) === payload.date && r.label === payload.label);
+  } catch(e) { return false; }
+}
+async function verifyPendingItem(item) {
+  const exists = item.kind === 'activity' ? await activityExists(item.payload) : await attendanceExists(item.payload);
+  if (exists) { removePending(item.id); return true; }
+  const cur = getPending().find(p => p.id === item.id);
+  if (cur) updatePending(item.id, { attempts: (cur.attempts || 0) + 1, status: (Date.now() - cur.createdAt > 20000) ? 'unconfirmed' : 'pending' });
+  return false;
+}
+let flushingQueue = false;
+async function flushPendingQueue() {
+  if (flushingQueue) return;
+  flushingQueue = true;
+  for (const item of getPending()) { await verifyPendingItem(item); }
+  flushingQueue = false;
+}
+async function resendPending(item) {
+  const result = item.kind === 'activity' ? await postJSON(item.payload) : await postForm(item.payload);
+  if (result.ok) { removePending(item.id); return; }
+  updatePending(item.id, { status: result.error === 'network' ? 'pending' : 'unconfirmed', attempts: 0, createdAt: Date.now() });
+  if (result.error === 'network') setTimeout(() => verifyPendingItem(getPending().find(p => p.id === item.id) || item), 3000);
+}
+function retryPendingNow() {
+  getPending().forEach(resendPending);
+}
+function renderSyncBanner() {
+  const items = getPending();
+  const banner = document.getElementById('sync-banner');
+  if (!banner) return;
+  if (!items.length) { banner.style.display = 'none'; return; }
+  banner.style.display = 'flex';
+  const unconfirmed = items.filter(i => i.status === 'unconfirmed').length;
+  banner.innerHTML = unconfirmed
+    ? `<span>저장됐는지 확인하지 못한 기록이 ${items.length}건 있어요</span><button onclick="retryPendingNow()">다시 보내기</button>`
+    : `<span>저장됐는지 확인하고 있어요 (${items.length}건)</span>`;
+}
+setInterval(() => { if (getPending().length) flushPendingQueue(); }, 4000);
+window.addEventListener('online', flushPendingQueue);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) flushPendingQueue(); });
+renderSyncBanner();
+flushPendingQueue();
+
+// 고객 연락처와 주민등록번호는 저장하지 않는다 (서버에서도 한 번 더 막는다)
+function hasPrivate(s) {
+  return /(^|\D)0(1[016789]|2|[3-6]\d|70)[-.\s]?\d{3,4}[-.\s]?\d{4}(?!\d)/.test(s)
+    || /(^|\D)\d{6}[-\s]?[1-8]\d{6}(?!\d)/.test(s) || /[\w.+-]+@[\w-]+\.[\w.]+/.test(s);
+}
+async function submitForm() {
+  if (!NAME || !KEY || !selMethod) return;
+  if (['org-name', 'contact', 'content'].some(id => hasPrivate(document.getElementById(id).value))) {
+    alert('전화번호, 이메일, 주민등록번호는 저장할 수 없습니다. 지우고 다시 기록해 주세요.'); return;
+  }
+  if (dateBlocked) { alert("이 날짜는 '1일 휴가'로 등록되어 있어 활동을 입력할 수 없습니다."); return; }
+  if (askOrg()) { document.getElementById('org-name').scrollIntoView({ block: 'center' }); return; }   // 답하기 전에는 저장하지 않고 단체명 칸으로 데려간다
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> ' + '저장하고 있어요';
+  const dateStr = document.getElementById('act-date').value || todayStr();
+  const newSubmitTime = new Date().toLocaleString('ko-KR', {timeZone:'Asia/Seoul'});
+  const payload = {
+    type: editMode ? 'activity_update' : 'activity_v2',
+    submitTime: newSubmitTime,
+    originalSubmitTime: editMode ? editSubmitTime : null,
+    rowId: editMode ? editRowId : uuid(), // submitTime 문자열 대신 고유 ID로 행을 식별 (초 단위 충돌/재포맷 방지)
+    actDate: dateStr, org: ORG, name: NAME, role: ROLE, key: KEY,
+    purpose: '', method: selMethod,
+    orgName: rememberOrg(document.getElementById('org-name').value.trim()),
+    contact: document.getElementById('contact').value.trim(),
+    content: document.getElementById('content').value.trim(),
+    score: selScore, category: selCategory || '', scheme: selSchemes.join(', ')
+  };
+  lastPayload = payload;
+  const result = await postJSON(payload);
+  if (result.ok) {
+    editMode = false; editSubmitTime = null; editRowId = null;
+    showSuccess();
+    return;
+  }
+  const pendingId = uuid();
+  addPending({ id: pendingId, kind: 'activity', payload, createdAt: Date.now(), attempts: 0, status: result.error === 'network' ? 'pending' : 'unconfirmed' });
+  if (result.error === 'network') setTimeout(() => verifyPendingItem(getPending().find(p => p.id === pendingId) || { id: pendingId, kind:'activity', payload, createdAt: Date.now() }), 3000);
+  btn.disabled = false;
+  btn.innerHTML = editMode ? '수정하기' : '기록하기';
+  alert(result.error === 'network'
+    ? '네트워크 오류로 전송하지 못했습니다. 잠시 후 자동으로 다시 시도합니다 (화면 위 안내 확인).'
+    : ('저장에 실패했습니다: ' + result.error + '\n화면 위 안내의 다시 보내기 버튼으로 다시 시도할 수 있어요.'));
+}
+
+
+function resetForm() {
+  editMode = false; editSubmitTime = null; editRowId = null;
+  document.getElementById('edit-banner').style.display = 'none';
+  document.getElementById('submit-btn').innerHTML = '기록하기';
+  document.getElementById('form-title').innerHTML = '오늘 어떤 <em>활동</em>을<br>했나요?';
+  selScore = 0; selMethod = null; selCategory = null; selSchemes = [];
+  document.querySelectorAll('[data-method],[data-category],[data-scheme]').forEach(b => b.classList.remove('am'));
+  document.getElementById('org-name').value = '';
+  document.getElementById('contact').value = '';
+  document.getElementById('content').value = '';
+  updateContentCounter();
+  document.getElementById('act-date').value = todayStr();
+  document.getElementById('submit-btn').disabled = true;
+  updateScore();
+  document.getElementById('form-view').style.display = 'block';
+  document.getElementById('success-view').style.display = 'none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function cancelEdit() { resetForm(); }
+
+function editActivity(data) {
+  editMode = true; editSubmitTime = data.submitTime; editRowId = data.rowId || null;
+  document.getElementById('act-date').value = data.actDate || todayStr();
+  selScore = 0; selMethod = null;
+  document.querySelectorAll('[data-method]').forEach(b => {
+    b.classList.remove('am');
+    if (b.dataset.method === data.method) { selMethod = data.method; selScore = +b.dataset.score; b.classList.add('am'); }
+  });
+  selCategory = null;
+  document.querySelectorAll('[data-category]').forEach(b => { b.classList.remove('am'); if (b.dataset.category === data.category) { selCategory = data.category; b.classList.add('am'); } });
+  selSchemes = (data.scheme || '').split(',').map(s => s.trim()).filter(Boolean);
+  document.querySelectorAll('[data-scheme]').forEach(b => b.classList.toggle('am', selSchemes.includes(b.dataset.scheme)));
+  document.getElementById('org-name').value = data.orgName || ''; hideOrgAsk();
+  document.getElementById('contact').value  = data.contact  || '';
+  document.getElementById('content').value  = data.content  || '';
+  updateContentCounter();
+  document.getElementById('form-view').style.display = 'block';
+  document.getElementById('success-view').style.display = 'none';
+  document.getElementById('edit-banner').style.display = 'flex';
+  document.getElementById('submit-btn').innerHTML = '수정하기';
+  document.getElementById('form-title').innerHTML = '어떤 <em>내용</em>을<br>고칠까요?';
+  updateScore(); checkReady(); checkDateBlock();
+  switchTab('input');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function deleteActivity(submitTime, rowId) {
+  if (!confirm('이 활동 기록을 삭제하시겠습니까?')) return;
+  const result = await postJSON({ type:'activity_delete', submitTime, rowId: rowId || '', name:NAME, org:ORG, key:KEY });
+  if (result.ok) {
+    cachedRows = null;
+    loadRecords();
+  } else {
+    alert('삭제 중 오류가 발생했습니다' + (result.error && result.error !== 'network' ? (': ' + result.error) : '') + '. 다시 시도해 주세요.');
+  }
+}
+
+// ── 내 기록 탭 ──
+let cachedRows = null, viewWeekOffset = 0;
+const rowCache = new Map();
+document.getElementById('records-content').addEventListener('click', e => {
+  const btn = e.target.closest('[data-do]'); if (!btn) return;
+  const key = decodeURIComponent(btn.dataset.key);
+  if (btn.dataset.do === 'edit') editActivity(rowCache.get(key));
+  else deleteActivity(key, decodeURIComponent(btn.dataset.rowId));
+});
+
+function getOffsetWeekStr(offset) {
+  const d = new Date(); d.setDate(d.getDate() + offset * 7);
+  return getWeekStr(d.toLocaleDateString('sv'));
+}
+function changeWeek(dir) {
+  viewWeekOffset += dir;
+  if (viewWeekOffset > 0) { viewWeekOffset = 0; return; }
+  document.getElementById('next-week-btn').disabled = viewWeekOffset >= 0;
+  loadRecords();
+}
+
+
+// ── 그 주의 점수와 목표 (완료 화면과 내 기록이 같이 쓴다) ──
+async function fetchWeek(weekStr) {
+  const [rows, att] = await Promise.all([api('getActivityLog', { name: NAME, key: KEY }), api('getAttendance', { name: NAME, key: KEY }).catch(() => [])]);
+  if (!Array.isArray(rows)) throw new Error('unauthorized');
+  cachedRows = rows;
+  const mine = rows.filter(r => r.name === NAME && getWeekStr(r.actDate) === weekStr), label = weekStrToLabel(weekStr);
+  const deduct = (Array.isArray(att) ? att : []).filter(r => r.name === NAME && (r.week === label || r.week === weekStr)).reduce((s, r) => s + Number(r.deduct), 0);
+  const holiday = getWeekHolidayDeduction(weekStr), target = Math.max(0, Math.max(0, 25 - holiday) - deduct), total = mine.reduce((s, r) => s + (r.score || 0), 0);
+  return { mine, deduct, holiday, target, total, pct: target > 0 ? Math.min(100, Math.round(total / target * 100)) : 100 };
+}
+function scoreHtml(title, w) {
+  const left = Math.max(0, w.target - w.total), cut = [w.holiday > 0 ? `공휴일 −${w.holiday}점` : '', w.deduct > 0 ? `휴가 −${w.deduct}점` : ''].filter(Boolean).join(', ');
+  return `<small>${title}</small><br><b>${w.total}점</b> <small>${left > 0 ? `목표까지 ${left}점 남았어요` : '목표를 채웠어요'}</small>
+    <div class="prog"><i style="width:${w.pct}%"></i></div><small style="display:block;margin-top:8px">목표 ${w.target}점${cut ? ` (${cut})` : ''}</small>`;
+}
+const shortWeek = w => weekStrToLabel(w).replace(/^\d+년 /, '');
+const fmtDay = s => { const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return String(s); return (m[1] === todayStr().slice(0, 4) ? '' : m[1] + '년 ') + (+m[2]) + '월 ' + (+m[3]) + '일 ' + '일월화수목금토'[new Date(s + 'T00:00:00').getDay()] + '요일'; };
+
+function showSuccess() {
+  const d = lastPayload, edited = d.type === 'activity_update', wk = getWeekStr(d.actDate), box = document.getElementById('success-score');
+  document.getElementById('form-view').style.display = 'none';
+  document.getElementById('success-view').style.display = 'block';
+  document.getElementById('success-sub').textContent = (d.orgName ? d.orgName + ', ' : '') + d.method;
+  document.getElementById('success-title').innerHTML = `${edited ? '수정했어요' : '기록했어요'}<br><em>+${Number(d.score)}점</em>`;
+  document.getElementById('submitted-rows').innerHTML = [['날짜', fmtDay(d.actDate)], ['구분', d.category], ['제도', d.scheme], ['만난 사람', d.contact], ['내용', d.content]]
+    .filter(x => x[1]).map(([k, v]) => `<div class="detail-row"><span class="dk">${k}</span><span class="dv">${esc(v)}</span></div>`).join('');
+  cachedRows = null;
+  box.innerHTML = '<div style="text-align:center;color:var(--gray)"><span class="ls"></span></div>'; box.style.display = '';
+  fetchWeek(wk).then(w => { box.innerHTML = scoreHtml(shortWeek(wk) + ' 점수', w); }).catch(() => { box.style.display = 'none'; });
+  window.scrollTo(0, 0); document.getElementById('success-view').focus({ preventScroll: true });
+}
+
+async function loadRecords() {
+  const weekStr = getOffsetWeekStr(viewWeekOffset), el = document.getElementById('records-content');
+  document.getElementById('week-nav-label').textContent = viewWeekOffset === 0 ? '이번 주' : viewWeekOffset === -1 ? '지난주' : shortWeek(weekStr);
+  document.getElementById('next-week-btn').disabled = viewWeekOffset >= 0;
+  if (!NAME || !KEY) { el.innerHTML = '<div class="no-data">개인 링크로 접속해 주세요</div>'; return; }
+  el.innerHTML = '<div class="loading-wrap"><span class="ls"></span></div>';
+  try {
+    const w = await fetchWeek(weekStr);
+    if (weekStr !== getOffsetWeekStr(viewWeekOffset)) return;       // 기다리는 사이 다른 주로 넘어간 경우
+    rowCache.clear();
+    const items = w.mine.map((r, i) => [r, i]).sort((a, b) => String(b[0].actDate).localeCompare(String(a[0].actDate)) || b[1] - a[1]).map(([r]) => {
+      rowCache.set(r.submitTime, { submitTime: r.submitTime, rowId: r.rowId || '', actDate: r.actDate, category: r.category, orgName: r.orgName, scheme: r.scheme, method: r.method, content: r.content, contact: r.contact || '', score: r.score });
+      const k = encodeURIComponent(r.submitTime);
+      return `<div class="act-item"><div class="top"><span><b>${esc(r.orgName) || '단체명 없음'}</b>${r.category ? ` <span class="badge ${r.category === '신규' ? 'n' : ''}">${esc(r.category)}</span>` : ''}</span><span>${esc(r.method)} +${r.score}점</span></div>
+        <small>${esc([fmtDay(r.actDate), r.scheme, r.contact].filter(Boolean).join(', '))}</small>${r.content ? `<p>${esc(r.content)}</p>` : ''}
+        <div class="act-actions"><button class="btn-edit" data-key="${k}" data-do="edit">수정</button><button class="btn-del-act" data-key="${k}" data-row-id="${encodeURIComponent(r.rowId || '')}" data-do="del">삭제</button></div></div>`;
+    }).join('') || '<div class="no-data">이 주에 기록한 활동이 없어요</div>';
+    el.innerHTML = `<div class="box">${scoreHtml(shortWeek(weekStr) + ' 점수', w)}</div><div class="sec" style="margin-top:20px"><h2>활동 ${w.mine.length}건</h2></div>${items}`;
+  } catch (e) { el.innerHTML = '<div class="no-data">기록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.</div>'; }
+}
+
+function renderAttRecordsForMonth() {
+  const el = document.getElementById('att-records'), month = document.getElementById('att-month-select').value;
+  el.innerHTML = allAttRecords.filter(r => String(r.date).slice(0, 7) === month).map(r => {
+    const vac = Number(r.deduct) > 0;
+    return `<div class="att-item"><span><b>${esc(r.label)}</b><small>${esc(fmtDay(r.date))}</small></span><span>${vac ? `−${Number(r.deduct)}점` : '기록만'}<button class="btn-del-act" data-date="${esc(r.date)}" data-label="${esc(r.label)}" data-week="${esc(r.week)}">삭제</button></span></div>`;
+  }).join('') || '<div class="no-data">이 달에 등록한 근태가 없어요</div>';
+}
+
+// ── 근태 탭 ──
+let selAttLabel = null, selAttDeduct = 0, selAttGroup = null;
+
+function selectAttType(btn) {
+  document.querySelectorAll('[data-att]').forEach(b => b.classList.remove('sel-vac','sel-trip'));
+  selAttLabel  = btn.dataset.att;
+  selAttDeduct = Number(btn.dataset.deduct);
+  selAttGroup  = btn.dataset.group;
+  btn.classList.add(selAttGroup === 'vac' ? 'sel-vac' : 'sel-trip');
+  updateAttPreview();
+  document.getElementById('att-submit-btn').disabled = !(NAME && KEY);
+}
+
+function updateAttPreview() {
+  // "이 항목의 영향" 미리보기 카드는 제거됨
+}
+
+// 같은 이름+날짜+라벨 조합이 이미 등록돼 있는지 사전 확인 (중복 등록 방지 1차 방어선)
+// 최종 방어는 서버 handleAttendancePost에서 함
+async function checkAttDuplicate(date, label) {
+  try {
+    const rows = await api('getAttendance', { name: NAME, key: KEY });
+    return Array.isArray(rows) && rows.some(r => r.name === NAME && String(r.date) === date && r.label === label);
+  } catch(e) { return false; }
+}
+
+async function submitAtt() {
+  if (!NAME || !KEY || !selAttLabel) return;
+  const btn  = document.getElementById('att-submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> 확인하고 있어요';
+  const date = document.getElementById('att-date').value || todayStr();
+  const week = weekStrToLabel(getWeekStr(date)); // "26년 7월 1주차" 형식으로 저장
+  if (await checkAttDuplicate(date, selAttLabel)) {
+    btn.disabled = false;
+    btn.innerHTML = '등록하기';
+    alert(`이미 ${date}에 '${selAttLabel}' 기록이 등록되어 있습니다.`);
+    return;
+  }
+  btn.innerHTML = '<div class="spinner"></div> 등록하고 있어요';
+  const payload = { action:'addAttendance', name:NAME, week, date, label:selAttLabel, deduct:String(selAttDeduct), key:KEY };
+  const result = await postForm(payload);
+  if (result.ok) {
+    btn.innerHTML = '등록했어요';
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.innerHTML = '등록하기';
+      // 선택 초기화
+      document.querySelectorAll('[data-att]').forEach(b => b.classList.remove('sel-vac','sel-trip'));
+      selAttLabel = null; selAttDeduct = 0; selAttGroup = null;
+      updateAttPreview();
+      document.getElementById('att-submit-btn').disabled = true;
+      document.getElementById('att-date').value = todayStr();
+    }, 1500);
+    loadAttRecords();
+    return;
+  }
+  const pendingId = uuid();
+  addPending({ id: pendingId, kind: 'attendance', payload, createdAt: Date.now(), attempts: 0, status: result.error === 'network' ? 'pending' : 'unconfirmed' });
+  if (result.error === 'network') setTimeout(() => verifyPendingItem(getPending().find(p => p.id === pendingId) || { id: pendingId, kind:'attendance', payload, createdAt: Date.now() }), 3000);
+  btn.disabled = false;
+  btn.innerHTML = '등록하기';
+  alert(result.error === 'network'
+    ? '네트워크 오류로 전송하지 못했습니다. 잠시 후 자동으로 다시 시도합니다 (화면 위 안내 확인).'
+    : ('등록에 실패했습니다: ' + result.error + '\n화면 위 안내의 다시 보내기 버튼으로 다시 시도할 수 있어요.'));
+}
+
+let allAttRecords = [];
+
+async function loadAttRecords() {
+  const el = document.getElementById('att-records');
+  el.innerHTML = '<div class="loading-wrap"><span class="ls"></span></div>';
+  if (!NAME || !KEY) { el.innerHTML = ''; return; }
+  try {
+    const rows = await api('getAttendance', { name: NAME, key: KEY });
+    // 데이터는 전체를 받아두고, 화면 표시만 월별로 나눠서 보여준다 (기록이 계속 쌓여도 목록이 안 길어지게).
+    allAttRecords = Array.isArray(rows) ? [...rows].sort((a, b) => String(b.date).localeCompare(String(a.date))) : [];
+
+    const curMonth = todayStr().slice(0, 7);
+    const months = [...new Set(allAttRecords.map(r => String(r.date).slice(0, 7)))];
+    if (!months.includes(curMonth)) months.push(curMonth);
+    months.sort().reverse();
+
+    const sel = document.getElementById('att-month-select');
+    const keep = months.includes(sel.value) ? sel.value : curMonth;
+    sel.innerHTML = months.map(m => {
+      const [y, mo] = m.split('-');
+      const label = m === curMonth ? `${y}년 ${Number(mo)}월 (이번달)` : `${y}년 ${Number(mo)}월`;
+      return `<option value="${m}" ${m === keep ? 'selected' : ''}>${label}</option>`;
+    }).join('');
+
+    renderAttRecordsForMonth();
+  } catch(e) { el.innerHTML = '<div class="no-data">근태 기록을 불러오지 못했어요</div>'; }
+}
+
+
+async function deleteAtt(date, label, week) {
+  if (!confirm(`'${label}' 기록을 삭제할까요?`)) return;
+  const result = await postForm({ action:'removeAttendance', name:NAME, week, date, label, key:KEY });
+  if (result.ok) {
+    loadAttRecords();
+  } else {
+    alert('삭제 중 오류가 발생했습니다' + (result.error && result.error !== 'network' ? (': ' + result.error) : '') + '. 다시 시도해 주세요.');
+  }
+}
+
+function csvCell(c) {
+  let v = String(c === null || c === undefined ? '' : c);
+  if (typeof c !== 'number' && /^[=+@\t\r]|^-[^\s\d]/.test(v)) v = "'" + v;
+  return '"' + v.replace(/"/g, '""') + '"';
+}
+function downloadMyCSV(scope) {
+  if (!cachedRows || !cachedRows.length) { alert('먼저 기록을 불러온 후 다운로드해 주세요.'); return; }
+  const weekStr = getOffsetWeekStr(viewWeekOffset);
+  let rows = cachedRows.filter(r => r.name === NAME);
+  if (scope === 'week') rows = rows.filter(r => getWeekStr(r.actDate) === weekStr);
+  if (!rows.length) { alert('다운로드할 데이터가 없습니다.'); return; }
+  const csvHeader = ['활동일자','소속','이름','단체구분','단체명','제도','활동방식','내용','점수'];
+  const csvRows   = rows.map(r => [r.actDate, r.org, r.name, r.category, r.orgName, r.scheme, r.method, r.content, r.score]);
+  const csv  = [csvHeader,...csvRows].map(r => r.map(csvCell).join(',')).join('\n');
+  const blob = new Blob(['﻿'+csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = scope === 'week' ? `${NAME}_활동기록_${weekStr}주.csv` : `${NAME}_활동기록_전체.csv`;
+  a.click();
+}
+
+
+if (params.get('tab') === 'records') switchTab('records');
+if (params.get('tab') === 'att') switchTab('att');
+
+(function() {
+  const manifest = {
+    name: '법인사업부 활동', short_name: (NAME||'법인활동'),
+    description: '한화생명 법인사업부 영업활동 입력',
+    start_url: location.href, display: 'standalone',
+    background_color: '#ffffff', theme_color: '#ffffff', orientation: 'portrait',
+    icons: [{ src:'icon-192.png', sizes:'192x192', type:'image/png' }, { src:'icon-512.png', sizes:'512x512', type:'image/png' }]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+  document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
+})();
+</script>
+</body>
+</html>

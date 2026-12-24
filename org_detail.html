@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'none'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>단체 활동 이력</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<style>
+  :root { --bg: #f2f4f6; --surface: #fff; --border: #e5e8eb; --text: #191f28; --text2: #4e5968; --text3: #626d7b; --blue: #1b64da; --blue-bg: #e8f3ff; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.5; letter-spacing: -.01em; word-break: keep-all; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  button, input { font: inherit; color: inherit; } button { border: 0; background: none; cursor: pointer; } :focus-visible { outline: 2px solid #3182f6; outline-offset: 2px; }
+  .page { max-width: 720px; margin: 0 auto; padding: 10px 12px 48px; }
+  .back-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: var(--text2); text-decoration: none; font-weight: 600; }
+  .org-title { font-size: 26px; line-height: 1.36; font-weight: 700; letter-spacing: -.03em; padding: 10px 8px 4px; }
+  .org-sub { color: var(--text3); padding: 0 8px 18px; }
+  .section { background: var(--surface); border-radius: 20px; padding: 22px 20px; margin-bottom: 12px; }
+  .section-title { font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+  .cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .cal-nav button { width: 44px; height: 44px; font-size: 22px; color: var(--text2); border-radius: 12px; background: var(--bg); }
+  .cal-label { font-size: 18px; font-weight: 700; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-dow { text-align: center; font-size: 13px; color: var(--text3); padding: 6px 0; }
+  .cal-cell { text-align: center; padding: 9px 0; border-radius: 12px; color: var(--text2); }
+  .cal-cell.cal-blank { visibility: hidden; }
+  .cal-cell.has-activity { background: var(--blue-bg); color: var(--blue); font-weight: 700; }
+  .filter-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 4px; }
+  .filter-row input { flex: 1 1 130px; min-width: 0; height: 46px; border: 0; border-radius: 12px; background: var(--bg); padding: 0 12px; font-size: 16px; }
+  .filter-row button { height: 46px; padding: 0 10px; font-weight: 600; color: var(--text3); }
+  .history-item { border-bottom: 1px solid var(--border); padding: 16px 0; } .history-item:last-child { border-bottom: 0; padding-bottom: 0; }
+  .history-top { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; } .history-top span:last-child { flex: none; }
+  .history-name { font-size: 13px; color: var(--text3); }
+  .history-content { color: var(--text2); white-space: pre-wrap; margin-top: 4px; }
+  .badge { font-size: 13px; font-weight: 600; padding: 0 7px; border-radius: 7px; background: var(--bg); color: var(--text2); } .badge.n { background: var(--blue-bg); color: var(--blue); }
+  .empty { text-align: center; padding: 32px 8px; color: var(--text3); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <a class="back-link" href="index.html" id="back">‹ 돌아가기</a>
+  <h1 class="org-title" id="org-title"></h1>
+  <div class="org-sub" id="org-metrics"></div>
+  <div class="section">
+    <div class="cal-nav"><button aria-label="이전 달" onclick="changeMonth(-1)">‹</button><span class="cal-label" id="cal-label"></span><button aria-label="다음 달" onclick="changeMonth(1)">›</button></div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+  <div class="section">
+    <div class="section-title" id="history-count">활동</div>
+    <div class="filter-row"><input type="date" id="start-date" aria-label="시작일" onchange="renderHistoryList()"><span>~</span><input type="date" id="end-date" aria-label="종료일" onchange="renderHistoryList()"><button onclick="clearDateFilter()">초기화</button></div>
+    <div id="history-list"></div>
+  </div>
+</div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxIYOlk1xXVCuGZAstkjSApzPSB4fo9RCGi0ABtBQ5GTSxkcdnkKPFd2dAzOHKIoN9d/exec';
+
+const params   = new URLSearchParams(location.search);
+const ORG_NAME = params.get('org')   || '';
+const VIEW_KEY = sessionStorage.getItem('viewKey') || '';   // 대시보드에서 넘겨받는다. 주소에는 싣지 않는다.
+
+// 조회 요청도 POST 본문으로 보내 키가 주소에 남지 않게 한다
+async function api(action, params) {
+  const res = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action, ...params, token: sessionStorage.getItem('viewToken') || '' }) });
+  return res.json();
+}
+
+document.getElementById('back').addEventListener('click', e => { if (history.length > 1) { e.preventDefault(); history.back(); } });
+const fmtDay = s => { const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[1] + '년 ' + (+m[2]) + '월 ' + (+m[3]) + '일' : String(s || '-'); };
+let allActivities = [];
+let calYear, calMonth;
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
+async function loadOrgHistory() {
+  document.getElementById('org-title').textContent = ORG_NAME || '단체명 없음';
+  try {
+    if (!VIEW_KEY) throw new Error('no key');
+    const rows = await api('getActivityLog', { admin: VIEW_KEY, orgName: ORG_NAME });
+    if (!Array.isArray(rows)) throw new Error('unauthorized');
+    allActivities = (Array.isArray(rows) ? rows : [])
+            .sort((a, b) => String(b.actDate).localeCompare(String(a.actDate)));
+  } catch(e) {
+    allActivities = [];
+    document.getElementById('history-list').innerHTML = '<div class="empty">기록을 불러오지 못했어요. 대시보드의 단체 화면에서 다시 열어 주세요.</div>';
+    return;
+  }
+  renderHeaderMetrics();
+  initCalendar();
+  renderHistoryList();
+}
+
+function renderHeaderMetrics() {
+  const managers = [...new Set(allActivities.map(a => a.name))].filter(Boolean);
+  const lastDate = allActivities.length ? allActivities[0].actDate : '—';
+  document.getElementById('org-metrics').textContent = allActivities.length ? `활동 ${allActivities.length}건, 최근 ${fmtDay(lastDate)}, ${managers.join(', ')}` : '활동 기록이 없어요';
+}
+
+function initCalendar() {
+  if (allActivities.length) {
+    const d = new Date(allActivities[0].actDate + 'T00:00:00');
+    calYear = d.getFullYear(); calMonth = d.getMonth();
+  } else {
+    const now = new Date();
+    calYear = now.getFullYear(); calMonth = now.getMonth();
+  }
+  renderCalendar();
+}
+
+function changeMonth(delta) {
+  calMonth += delta;
+  if (calMonth < 0)  { calMonth = 11; calYear--; }
+  if (calMonth > 11) { calMonth = 0;  calYear++; }
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const activityDates = new Set(allActivities.map(a => String(a.actDate)));
+  document.getElementById('cal-label').textContent = calYear + '년 ' + (calMonth + 1) + '월';
+
+  const firstDow     = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth   = new Date(calYear, calMonth + 1, 0).getDate();
+
+  let html = ['일','월','화','수','목','금','토'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+  for (let i = 0; i < firstDow; i++) html += `<div class="cal-cell cal-blank">-</div>`;
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+    const has = activityDates.has(dateStr);
+    html += `<div class="cal-cell ${has ? 'has-activity' : ''}">${day}</div>`;
+  }
+  document.getElementById('cal-grid').innerHTML = html;
+}
+
+function clearDateFilter() {
+  document.getElementById('start-date').value = '';
+  document.getElementById('end-date').value = '';
+  renderHistoryList();
+}
+
+function renderHistoryList() {
+  const start = document.getElementById('start-date').value;
+  const end   = document.getElementById('end-date').value;
+  const filtered = allActivities.filter(a =>
+    (!start || String(a.actDate) >= start) && (!end || String(a.actDate) <= end)
+  );
+  document.getElementById('history-count').textContent = `활동 ${filtered.length}건`;
+
+  const el = document.getElementById('history-list');
+  if (!filtered.length) {
+    el.innerHTML = '<div class="empty">이 기간에 기록한 활동이 없어요</div>';
+    return;
+  }
+  el.innerHTML = filtered.map(a => `
+    <div class="history-item">
+      <div class="history-top"><span>${esc(fmtDay(a.actDate))} ${a.category ? `<span class="badge ${a.category === '신규' ? 'n' : ''}">${esc(a.category)}</span>` : ''}</span><span>${esc(a.method) || '-'}</span></div>
+      <div class="history-name">${esc([a.org + ' ' + a.name, a.scheme, a.contact].filter(Boolean).join(', '))}</div>
+      <div class="history-content">${esc(a.content) || '-'}</div>
+    </div>`).join('');
+}
+
+loadOrgHistory();
+</script>
+</body>
+</html>

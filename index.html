@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>법인사업부 영업활동 대시보드</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet" integrity="sha384-ei/b2Mz3F5J8nqTvpKS89CkzDCuD7Cc+/F+OsaPUKItzHgLNKnGq3rjtYq/B7RnO" crossorigin="anonymous">
+<style>
+  :root {
+    --bg: #f2f4f6; --surface: #ffffff; --surface2: #f2f4f6; --border: #e5e8eb;
+    --text: #191f28; --text2: #4e5968; --text3: #626d7b;
+    --ac: #3182f6; --ac-soft: #a9cdfb; --btn: #2272eb;
+    --blue: #1b64da; --blue-bg: #e8f3ff; --green: #1b64da; --green-bg: #e8f3ff;
+    --red: #d22030; --red-bg: #ffeeee; --amber: #a1500a; --amber-bg: #fff3e0;
+    --radius: 20px; --radius-sm: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+    background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.5; letter-spacing: -.01em;
+    word-break: keep-all; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; min-height: 100vh;
+  }
+  button, select, input { font: inherit; letter-spacing: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+  button:disabled { cursor: default; opacity: .4; }
+  :focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+  small { font-size: 13px; color: var(--text3); }
+  [hidden] { display: none !important; }
+
+  /* 상단 메뉴 (PC) */
+  .layout { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0 0; }
+  .pn { display: flex; gap: 2px; margin-left: -12px; }
+  .pn button { padding: 8px 12px; border-radius: 10px; font-size: 16px; font-weight: 600; color: var(--text3); white-space: nowrap; }
+  .pn button:hover { color: var(--text); }
+  .pn button.on { color: var(--text); font-weight: 700; }
+  .who { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text3); min-width: 0; }
+  .who button { font-weight: 600; color: var(--text2); background: var(--surface); padding: 8px 12px; border-radius: 10px; white-space: nowrap; }
+
+  /* 화면 제목 */
+  .hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; padding: 28px 8px 20px; }
+  .hd p { font-size: 14px; font-weight: 600; color: var(--text3); margin-bottom: 6px; }
+  .hd h1 { font-size: 26px; line-height: 1.36; font-weight: 700; letter-spacing: -.03em; }
+  .hd em { font-style: normal; color: var(--ac); }
+  .hd select { background-color: var(--surface); }
+
+  select, input[type=text], input[type=search], input[type=date] {
+    height: 44px; border: 0; border-radius: var(--radius-sm); background-color: var(--bg); padding: 0 14px; font-size: 15px; min-width: 0; max-width: 100%;
+  }
+  select {
+    appearance: none; -webkit-appearance: none; padding-right: 32px; font-weight: 600; color: var(--text2); cursor: pointer; text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23626d7b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+  }
+  input::placeholder { color: var(--text3); }
+
+  .view { display: none; padding-bottom: 40px; }
+  .view.active { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+  #view-overview.active { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .wide { grid-column: 1 / -1; }
+
+  /* 카드 */
+  .c { background: var(--surface); border-radius: var(--radius); padding: 22px 16px 14px; min-width: 0; }
+  .c > h2, .ch h2 { font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+  .c > h2 { margin: 0 8px; }
+  .c > small { display: block; margin: 2px 8px 8px; }
+  .ch { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 8px 10px; }
+  .l { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 11px 8px; border-radius: 12px; min-height: 48px; text-align: left; }
+  button.l:hover, a.l:hover { background: #f7f8fa; }
+  a.l { color: inherit; text-decoration: none; }
+  .l b { font-size: 16px; font-weight: 600; }
+  .l > span:first-child { min-width: 0; flex: 1; }
+  .l > span:last-child { flex: none; text-align: right; font-weight: 600; }
+  .l small { display: block; font-weight: 400; }
+  .l .clip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .grp { margin: 16px 8px 2px; display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; color: var(--text2); }
+  .grp:first-child { margin-top: 4px; }
+  .mx { display: flex; gap: 3px; height: 12px; margin: 14px 8px 12px; }
+  .mx i { border-radius: 4px; min-width: 6px; }
+  .k { display: flex; gap: 24px; padding: 0 8px 8px; flex-wrap: wrap; }
+  .k strong { display: block; font-size: 20px; letter-spacing: -.02em; }
+  .k i { display: inline-block; width: 8px; height: 8px; border-radius: 3px; margin-right: 5px; }
+  .p { display: flex; gap: 6px; padding: 4px 8px 6px; flex-wrap: wrap; }
+  .p button { padding: 0 14px; min-height: 40px; border-radius: 99px; background: var(--bg); font-size: 14px; font-weight: 600; color: var(--text2); white-space: nowrap; }
+  .p button[aria-pressed=true] { background: var(--text); color: #fff; }
+  .tl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 6px 8px 8px; }
+  .tl button { background: var(--bg); border-radius: 16px; padding: 12px 14px; text-align: left; }
+  .tl strong { display: block; font-size: 20px; letter-spacing: -.02em; line-height: 1.35; }
+  .tl button[aria-pressed=true] { background: var(--blue-bg); color: var(--blue); }
+  .tl button[aria-pressed=true] small { color: var(--blue); }
+  .sg { display: grid; grid-template-columns: 80px minmax(0, 1fr) 40px 40px; gap: 8px; align-items: center; padding: 8px; min-height: 40px; }
+  .sg .mx { margin: 0; height: 10px; }
+  .sg span:nth-last-child(-n+2) { text-align: right; font-weight: 600; }
+  .sg.t { min-height: 0; padding: 2px 8px; font-size: 13px; color: var(--text3); }
+  .bar { display: block; height: 8px; border-radius: 4px; background: var(--bg); overflow: hidden; margin-top: 6px; max-width: 420px; }
+  .bar i { display: block; height: 100%; border-radius: 4px; background: var(--ac-soft); }
+  .bar i.ok { background: var(--ac); }
+  .none { padding: 28px 8px; text-align: center; font-size: 14px; color: var(--text3); }
+  .more { display: block; width: 100%; min-height: 48px; margin-top: 6px; border-radius: 12px; font-weight: 600; color: var(--text2); background: var(--bg); }
+  .btn-csv { font-size: 13px; font-weight: 600; color: var(--text2); background: var(--bg); border-radius: 10px; padding: 0 12px; min-height: 36px; white-space: nowrap; }
+  .btn-primary { background: var(--btn); color: #fff; font-weight: 700; border-radius: 12px; min-height: 44px; padding: 0 20px; white-space: nowrap; }
+  .cta { min-height: 54px; border-radius: 16px; background: var(--btn); color: #fff; font-size: 16px; font-weight: 700; }
+  .cta.b { background: var(--blue-bg); color: var(--blue); }
+  .cta.t { width: 100%; background: none; color: var(--text3); font-weight: 600; min-height: 44px; font-size: 15px; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .vs { background: var(--bg); border-radius: 16px; padding: 18px; margin-bottom: 8px; }
+  .vs b { font-size: 18px; }
+  .dupbox { max-width: 520px; width: 100%; margin: 0 auto; padding: 22px 20px 14px; }
+
+  .badge { display: inline-block; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--text2); background: var(--bg); border-radius: 7px; padding: 1px 7px; white-space: nowrap; vertical-align: 1px; }
+  .badge-new { background: var(--blue-bg); color: var(--blue); }
+
+  .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 8px 10px; }
+  .filter-row input[type=text], .filter-row input[type=search] { flex: 1 1 200px; }
+  .filter-row > button:not(.btn-primary) { height: 44px; padding: 0 12px; font-weight: 600; color: var(--text3); }
+
+  /* 표 */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { font-size: 13px; font-weight: 600; color: var(--text3); text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 12px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .log-table tbody tr { cursor: pointer; }
+  .log-table tbody tr:hover td { background: #f7f8fa; }
+  .log-table .nw { white-space: nowrap; }
+  .log-table .ct { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text2); }
+  .log-list { display: none; }
+  .pager { display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; padding: 12px 0 4px; }
+  .pager button { min-width: 40px; height: 40px; border-radius: 10px; font-weight: 600; color: var(--text3); }
+  .pager button.on { background: var(--bg); color: var(--text); }
+
+  /* 상세 창 */
+  .content-modal-bg { display: none; position: fixed; inset: 0; background: rgba(25,31,40,.5); z-index: 900; align-items: center; justify-content: center; padding: 20px; }
+  .content-modal-bg.open { display: flex; }
+  .content-modal { background: var(--surface); border-radius: 24px; padding: 26px 24px 20px; max-width: 480px; width: 100%; max-height: 85vh; overflow-y: auto; }
+  .content-modal h2 { font-size: 20px; letter-spacing: -.02em; margin-bottom: 14px; }
+  .content-modal dl { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px 12px; font-size: 15px; }
+  .content-modal dt { color: var(--text3); }
+  .content-modal .body { white-space: pre-wrap; background: var(--bg); border-radius: 14px; padding: 14px 16px; margin: 16px 0; }
+  .content-modal .cta { width: 100%; }
+
+  /* 비밀번호 */
+  #gate { position: fixed; inset: 0; z-index: 900; background: var(--bg); display: flex; justify-content: center; align-items: flex-start; padding: 18vh 16px 24px; overflow: auto; }
+  #gate[hidden] { display: none; }
+  #gate form { width: 100%; max-width: 380px; background: var(--surface); border-radius: var(--radius); padding: 28px 24px 24px; }
+  #gate h1 { font-size: 22px; letter-spacing: -.02em; line-height: 1.35; margin-bottom: 6px; }
+  #gate p { color: var(--text2); }
+  #gate input { width: 100%; height: 58px; margin: 20px 0 8px; border: 0; border-radius: 14px; background: var(--bg); text-align: center; font-size: 26px; font-weight: 700; letter-spacing: .4em; padding-left: .4em; }
+  #gate .err { color: var(--red); font-size: 14px; min-height: 21px; margin-bottom: 12px; }
+  #gate button { width: 100%; }
+
+  /* 근태 */
+  .pr { display: grid; grid-template-columns: minmax(0, 1fr) auto 52px; gap: 0 12px; align-items: center; width: 100%; text-align: left; padding: 12px 8px; min-height: 48px; }
+  .pr b { font-weight: 600; } .pr small { color: var(--text3); font-size: 13px; white-space: nowrap; } .pr strong { text-align: right; }
+  .pr .mx { grid-column: 1 / -1; margin: 8px 0 0; height: 6px; }
+  .pr.in { padding-left: 22px; }
+  #aa-name { flex: 1 1 130px; } #aa-date { flex: 1 1 150px; } #aa-type { flex: 1 1 190px; }
+  .btn-del-att { font-size: 13px; font-weight: 600; color: var(--text2); background: var(--bg); border-radius: 10px; padding: 0 12px; min-height: 40px; margin-left: 12px; }
+
+  /* 공시이율 */
+  .rate-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 8px 14px; }
+  .rate-kpi { background: var(--bg); border-radius: 16px; padding: 14px 16px; min-width: 0; }
+  .rate-kpi .k-l { font-size: 13px; color: var(--text3); }
+  .rate-kpi .k-v { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+  .rate-kpi .k-s { font-size: 13px; color: var(--text2); }
+  .rate-up { color: var(--red); } .rate-down { color: var(--blue); } .rate-flat { color: var(--text3); }
+  .rate-table td, .rate-table th { white-space: nowrap; }
+  .rate-table .num { text-align: right; }
+  .rate-table .rt-name { white-space: normal; min-width: 120px; font-weight: 600; }
+  .rate-table .rt-sub { font-size: 13px; color: var(--text3); font-weight: 400; }
+  .rate-table tr.hanwha td { background: #fff6ec; }
+  .rate-table tr.rate-row { cursor: pointer; }
+  .rate-table .rate-val { font-weight: 700; }
+  .badge-hanwha { background: #ffe6cc; color: #a1500a; margin-left: 4px; }
+  .rate-detail td { background: var(--bg); padding: 14px; white-space: normal; }
+  .rate-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .rate-chip { background: var(--surface); border: 1px solid transparent; border-radius: 10px; padding: 6px 10px; font-size: 13px; line-height: 1.35; text-align: center; min-width: 62px; }
+  .rate-chip b { display: block; font-size: 14px; }
+  .rate-note { font-size: 13px; color: var(--text3); margin: 12px 8px 6px; }
+  .rate-empty { padding: 40px 10px; text-align: center; color: var(--text3); font-size: 14px; }
+  .rate-mode { display: inline-flex; background: var(--bg); border-radius: 12px; padding: 4px; }
+  .rate-mode button { color: var(--text3); padding: 0 12px; height: 36px; border-radius: 9px; font-size: 14px; font-weight: 600; }
+  .rate-mode button.active { background: var(--surface); color: var(--text); }
+  .rate-trend th:first-child, .rate-trend td:first-child { position: sticky; left: 0; background: var(--surface); z-index: 1; }
+  .rate-trend tr.hanwha td:first-child { background: #fff6ec; }
+  .rate-trend td.cur { background: var(--blue-bg); font-weight: 700; }
+
+  /* 불러오는 중 */
+  .loading-overlay { position: fixed; inset: 0; background: rgba(242,244,246,.9); display: flex; align-items: center; justify-content: center; z-index: 999; }
+  .loading-box { text-align: center; }
+  .loading-spinner { width: 28px; height: 28px; border: 3px solid #d9dee4; border-top-color: var(--ac); border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 12px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-size: 14px; color: var(--text2); }
+
+  /* 하단 메뉴 (휴대폰) */
+  .bottom-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 200; background: var(--surface); border-radius: 20px 20px 0 0; box-shadow: 0 -1px 0 var(--border); padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); grid-template-columns: repeat(5, 1fr); }
+  .bottom-nav button { min-height: 52px; font-size: 14px; font-weight: 600; color: var(--text3); }
+  .bottom-nav button.on { color: var(--text); font-weight: 700; }
+
+  @media (max-width: 1000px) and (min-width: 769px) { .log-table th:nth-child(6), .log-table td:nth-child(6), .log-table th:nth-child(7), .log-table td:nth-child(7) { display: none; } }
+  @media (max-width: 768px) {
+    .layout { padding: 0 12px calc(72px + env(safe-area-inset-bottom)); }
+    .top { padding: 14px 8px 0; } .pn { display: none; } .who { flex: 1; justify-content: space-between; }
+    .bottom-nav { display: grid; }
+    .hd { padding: 18px 8px 16px; } .hd h1 { font-size: 24px; }
+    #view-overview.active { grid-template-columns: minmax(0, 1fr); }
+    .c { padding: 20px 12px 12px; }
+    .view { padding-bottom: 16px; }
+    .log-table { display: none; } .log-list { display: block; }
+    .filter-row select { flex: 1 1 calc(50% - 4px); }
+    .filter-row input[type=text], .filter-row input[type=search] { flex: 1 1 100%; }
+    .filter-row .btn-primary, #lf-week, #rate-month { flex: 1 1 100%; }
+    select, input[type=text], input[type=search], input[type=date] { font-size: 16px; }
+    .rate-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rate-table td, .rate-table th { padding: 10px 5px; }
+    .rate-table .rt-name { min-width: 84px; }
+    .rate-table:not(.rate-trend) { font-size: 13px; }
+    table.rate-trend { min-width: 640px; }
+    .rate-mode { width: 100%; } .rate-mode button { flex: 1; }
+  }
+  @media (max-width: 350px) {
+    .sg { grid-template-columns: 74px minmax(0, 1fr) 30px 34px; gap: 6px; }
+    .p { gap: 5px; } .p button { padding: 0 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .loading-spinner { animation-duration: 3s; } }
+</style>
+</head>
+<body>
+<div id="gate" hidden><form autocomplete="off">
+  <h1>비밀번호를 넣어 주세요</h1><p>이 기기에서는 30일에 한 번만 물어봐요</p>
+  <input id="gate-pw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-label="관리자 비밀번호 6자리" aria-describedby="gate-err">
+  <div class="err" id="gate-err" role="alert"></div><button class="btn-primary" id="gate-btn">확인</button>
+</form></div>
+
+<div id="loading" class="loading-overlay" role="status">
+  <div class="loading-box"><div class="loading-spinner"></div><div class="loading-text" id="loading-text">불러오고 있어요</div></div>
+</div>
+
+<div class="layout">
+  <header class="top">
+    <nav class="pn" id="top-nav" aria-label="메뉴"></nav>
+    <div class="who"><span><span id="page-viewer"></span> <span id="sync-status"></span></span><button onclick="loadData()">새로고침</button></div>
+  </header>
+  <main>
+    <div class="hd">
+      <div><p id="hd-sub"></p><h1 id="hd-title"></h1></div>
+      <select id="week-select" aria-label="주차" onchange="renderAll()"><option value="0">최신 주차</option></select>
+    </div>
+
+    <div id="view-overview" class="view active">
+      <section class="c wide" id="ov-goal"></section>
+      <section class="c" id="ov-act"></section>
+      <section class="c" id="ov-stale"></section>
+      <section class="c wide" id="ov-kind"></section>
+    </div>
+
+    <div id="view-table" class="view">
+      <section class="c">
+        <div class="ch"><h2 id="tb-title"></h2><button class="btn-csv" onclick="exportTableCSV()">CSV 받기</button></div>
+        <div class="p" id="tb-tabs"></div>
+        <div id="tb-list"></div>
+      </section>
+    </div>
+
+    <div id="view-log" class="view">
+      <section class="c">
+        <div class="ch"><h2 id="log-count"></h2><button class="btn-csv" onclick="exportLogCSV()">CSV 받기</button></div>
+        <div class="filter-row">
+          <input type="search" id="lf-search" aria-label="검색" placeholder="단체명, 제도, 내용 검색" oninput="applyLogFilter()">
+          <select id="lf-week" aria-label="기간" onchange="applyLogFilter()"><option value="">전체 기간</option></select>
+          <select id="lf-org" aria-label="사업단" onchange="onLogOrgChange()"><option value="">사업단</option></select>
+          <select id="lf-name" aria-label="팀장" onchange="onLogNameChange()"><option value="">팀장</option></select>
+          <select id="lf-method" aria-label="방식" onchange="applyLogFilter()"><option value="">방식</option><option>방문</option><option>펀드</option><option>중식</option><option>석식</option></select>
+          <select id="lf-cat" aria-label="신규/정산" onchange="applyLogFilter()"><option value="">신규/정산</option><option>신규</option><option>정산</option><option value="-">구분 없음</option></select>
+          <button onclick="clearLogFilter()">초기화</button>
+        </div>
+        <div class="table-wrap log-table">
+          <table>
+            <thead><tr><th>날짜</th><th>소속</th><th>이름</th><th>구분</th><th>단체명</th><th>제도</th><th>담당자</th><th>방식</th><th>내용</th></tr></thead>
+            <tbody id="log-table"></tbody>
+          </table>
+        </div>
+        <div class="log-list" id="log-list"></div>
+        <div class="pager" id="log-pagination"></div>
+      </section>
+    </div>
+
+    <div id="view-orgs" class="view">
+      <section class="c">
+        <div class="ch"><h2 id="org-count"></h2><button class="btn-csv" onclick="exportOrgCSV()">CSV 받기</button></div>
+        <div class="filter-row">
+          <input type="search" id="of-q" aria-label="단체명 검색" placeholder="단체명 검색" oninput="orgFilterChanged()">
+          <select id="of-year" aria-label="연도" onchange="orgFilterChanged()"></select>
+          <select id="of-unit" aria-label="사업단" onchange="orgFilterChanged()"><option value="">사업단</option></select>
+          <select id="of-name" aria-label="팀장" onchange="orgFilterChanged()"><option value="">팀장</option></select>
+          <select id="of-sort" aria-label="정렬" onchange="orgFilterChanged()"><option value="recent">최신 활동순</option><option value="total">활동 많은 순</option></select>
+        </div>
+        <div class="p" id="of-tabs"></div>
+        <div id="org-list"></div>
+      </section>
+    </div>
+
+    <div id="view-attendance" class="view">
+      <section class="c" id="att-pres"></section>
+      <section class="c">
+        <h2>근태 등록</h2><small>팀장이 직접 등록한 것과 똑같이 반영돼요</small>
+        <div class="filter-row">
+          <select id="aa-name" aria-label="팀장"><option value="">팀장 선택</option></select>
+          <input type="date" id="aa-date" aria-label="날짜">
+          <select id="aa-type" aria-label="유형">
+            <option value="1일 휴가|5">1일 휴가 (−5점)</option>
+            <option value="오전 반차|2.5">오전 반차 (−2.5점)</option>
+            <option value="오후 반차|2.5">오후 반차 (−2.5점)</option>
+            <option value="오전 반반차|1.25">오전 반반차 (−1.25점)</option>
+            <option value="오후 반반차|1.25">오후 반반차 (−1.25점)</option>
+            <option value="1일 출장|0">1일 출장 (기록만)</option>
+            <option value="오전 출장|0">오전 출장 (기록만)</option>
+            <option value="오후 출장|0">오후 출장 (기록만)</option>
+          </select>
+          <button class="btn-primary" onclick="submitAdminAttendance()">등록하기</button>
+        </div>
+      </section>
+      <section class="c"><h2 id="att-title"></h2><div id="att-cards"></div></section>
+      <section class="c">
+        <h2>목표에서 빼는 점수</h2><small>하루 5점을 기준으로 계산해요</small>
+        <div class="l"><span>1일 휴가</span><span>−5점</span></div>
+        <div class="l"><span>오전, 오후 반차</span><span>−2.5점</span></div>
+        <div class="l"><span>오전, 오후 반반차</span><span>−1.25점</span></div>
+        <div class="l"><span>출장</span><span>기록만</span></div>
+      </section>
+    </div>
+
+    <div id="view-rates" class="view">
+      <section class="c">
+        <div class="ch"><small id="rate-sub"></small><button class="btn-csv" onclick="exportRatesCSV()">CSV 받기</button></div>
+        <div class="p" id="rate-scheme-tabs">
+          <button class="tab" aria-pressed="true" data-v="DB" onclick="setRateState('scheme','DB')">DB</button>
+          <button class="tab" aria-pressed="false" data-v="DC" onclick="setRateState('scheme','DC')">DC</button>
+          <button class="tab" aria-pressed="false" data-v="IRP" onclick="setRateState('scheme','IRP')">IRP</button>
+        </div>
+        <div class="filter-row">
+          <select id="rate-month" aria-label="기준월" onchange="setRateState('month',this.value)"></select>
+          <select id="rate-term" aria-label="만기" onchange="setRateState('term',this.value)">
+            <option value="all">만기 전체</option><option value="1">만기 1년</option><option value="2">만기 2년</option><option value="3">만기 3년</option><option value="5">만기 5년</option>
+          </select>
+          <select id="rate-sector" aria-label="업권" onchange="setRateState('sector',this.value)"><option value="">업권 전체</option></select>
+          <select id="rate-sort" aria-label="정렬" onchange="setRateState('sort',this.value)"></select>
+          <input type="search" id="rate-q" aria-label="사업자명 검색" placeholder="사업자명 검색" oninput="setRateState('q',this.value)">
+          <span class="rate-mode" id="rate-mode">
+            <button class="active" data-v="month" onclick="setRateState('mode','month')">월 조회</button>
+            <button data-v="trend" onclick="setRateState('mode','trend')">월별 추이표</button>
+          </span>
+        </div>
+        <div class="rate-kpis" id="rate-kpis"></div>
+        <div class="table-wrap" id="rate-table-wrap"></div>
+        <div class="rate-note" id="rate-note"></div>
+      </section>
+    </div>
+
+    <div id="view-names" class="view"><section class="c dupbox" id="name-box"></section><section class="c dupbox" id="name-done" hidden></section></div>
+
+    <div id="view-more" class="view"><section class="c" id="more-list"></section></div>
+  </main>
+</div>
+
+<nav class="bottom-nav" id="bottom-nav" aria-label="메뉴"></nav>
+
+<div id="content-modal-bg" class="content-modal-bg">
+  <div class="content-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 id="modal-title"></h2><dl id="modal-rows"></dl><div class="body" id="modal-body"></div>
+    <button class="cta b" id="modal-close" onclick="closeContentModal()">닫기</button>
+  </div>
+</div>
+
+<script>// ── 전역 상태 ──
+let allData = [];
+let allLogData = [];
+let filteredLog = [];
+let weeks = [];
+let rosterMap = {};
+let attendance = {};
+let currentView = 'overview';
+let logPage = 1;
+const LOG_PAGE_SIZE = 50;
+const TARGET_BASE = 25;
+// 한국 공휴일(대체공휴일 포함, 2026~2027) — 매년 초 다음 해 날짜를 추가해줘야 함
+const KR_HOLIDAYS = new Set([
+  '2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-01','2026-03-02',
+  '2026-05-05','2026-05-24','2026-05-25','2026-06-06','2026-07-17','2026-08-15','2026-08-17',
+  '2026-09-24','2026-09-25','2026-09-26','2026-10-03','2026-10-05','2026-10-09','2026-12-25',
+  '2027-01-01','2027-02-06','2027-02-07','2027-02-08','2027-02-09','2027-03-01',
+  '2027-05-05','2027-05-13','2027-06-06','2027-06-07','2027-07-17','2027-08-15','2027-08-16',
+  '2027-09-14','2027-09-15','2027-09-16','2027-10-03','2027-10-04','2027-10-09','2027-10-11','2027-12-25','2027-12-27'
+]);
+function weekStrToMonday(weekStr) {
+  const parts = String(weekStr || '').split('-');
+  if (parts.length !== 2) return null;
+  const yy = parseInt(parts[0]), ww = parseInt(parts[1]);
+  if (isNaN(yy) || isNaN(ww)) return null;
+  const year = 2000 + yy;
+  const jan4 = new Date(year, 0, 4);
+  const week1Mon = new Date(jan4.getTime() - ((jan4.getDay() + 6) % 7) * 86400000);
+  return new Date(week1Mon.getTime() + (ww - 1) * 7 * 86400000);
+}
+// 이번 주(월~금) 중 공휴일 일수 × 5점 — 팀 전체 기준점수에서 자동으로 뺀다
+function getWeekHolidayDeduction(weekStr) {
+  const monday = weekStrToMonday(weekStr);
+  if (!monday) return 0;
+  let count = 0;
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(monday.getTime() + i * 86400000);
+    const ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    if (KR_HOLIDAYS.has(ds)) count++;
+  }
+  return count * 5;
+}
+function getWeekTarget(weekStr) {
+  return Math.max(0, TARGET_BASE - getWeekHolidayDeduction(weekStr));
+}
+
+// ── 기본값 ──
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxIYOlk1xXVCuGZAstkjSApzPSB4fo9RCGi0ABtBQ5GTSxkcdnkKPFd2dAzOHKIoN9d/exec';
+// 키는 이 파일에 적지 않는다. 관리자마다 받은 개인 링크(#key= 또는 예전 ?key=)로만 열린다.
+const VIEW_KEY = new URLSearchParams(location.hash.slice(1)).get('key') || new URLSearchParams(location.search).get('key') || '';
+
+// 조회 요청도 POST 본문으로 보내 키가 주소에 남지 않게 한다
+// 비밀번호를 확인한 기기에는 30일짜리 확인증(TOKEN)만 남긴다. 비밀번호는 저장하지 않는다.
+const TOKEN_KEY = 'adminToken:' + VIEW_KEY.slice(-6);
+let TOKEN = ''; try { TOKEN = localStorage.getItem(TOKEN_KEY) || ''; } catch(e) {}
+async function api(action, params) {
+  const res = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action, ...params, token: TOKEN }) });
+  return res.json();
+}
+
+let viewScope    = null;  // null = 전체, 배열이면 그 사업단들만
+let viewerLabel  = '';
+let scopeValid   = true;
+
+let scopeError = '';
+async function resolveScope() {
+  if (!VIEW_KEY) { scopeValid = false; return; }
+  try {
+    const data = await api('getScope', { key: VIEW_KEY });
+    if (data && data.name) {
+      viewScope   = data.orgs || null;
+      viewerLabel = data.name + ' (' + data.role + ')';
+      sessionStorage.setItem('viewToken', TOKEN);
+      sessionStorage.setItem('viewKey', VIEW_KEY);   // 단체 이력 화면이 같은 탭에서 이어 쓴다
+    } else if (data && data.error === 'password') {
+      await askPassword();
+      return resolveScope();
+    } else {
+      scopeValid = false;
+    }
+  } catch(e) {
+    scopeValid = false; scopeError = 'network';
+  }
+}
+
+// 비밀번호가 맞을 때까지 기다린다
+function askPassword() {
+  const gate = document.getElementById('gate'), input = document.getElementById('gate-pw'), err = document.getElementById('gate-err'), btn = document.getElementById('gate-btn');
+  document.getElementById('loading').style.display = 'none';
+  gate.hidden = false; input.focus();
+  return new Promise(done => {
+    gate.querySelector('form').onsubmit = async e => {
+      e.preventDefault();
+      if (!/^\d{6}$/.test(input.value)) { err.textContent = '숫자 6자리를 넣어 주세요.'; return; }
+      btn.disabled = true; err.textContent = '';
+      let r; try { r = await api('login', { admin: VIEW_KEY, pw: input.value }); } catch(x) { r = {}; }
+      btn.disabled = false; input.value = '';
+      if (r.ok) { TOKEN = r.token; try { localStorage.setItem(TOKEN_KEY, TOKEN); } catch(x) {} gate.hidden = true; document.getElementById('loading').style.display = ''; return done(); }
+      err.textContent = r.error === 'wrong' ? '비밀번호가 달라요. ' + r.left + '번 더 틀리면 30분 동안 잠겨요.'
+        : r.error === 'locked' ? '여러 번 틀려서 잠겼어요. ' + r.minutes + '분 뒤에 다시 해 주세요.'
+        : r.error === 'no_password' ? '아직 비밀번호가 정해지지 않았어요. 담당자에게 알려 주세요.' : '확인하지 못했어요. 잠시 후 다시 해 주세요.';
+      input.focus();
+    };
+  });
+}
+
+// ── 주차 계산 ──
+function getWeekStr(dateStr) {
+  const d = new Date(String(dateStr || '').slice(0,10) + 'T00:00:00');
+  if (isNaN(d.getTime())) return '';
+  // ISO 8601 기준: 그 날짜가 속한 주의 목요일로 연도/주차를 정한다 (weekStrToLabel과 동일한 기준으로 통일 —
+  // 예전엔 1/1 기준 단순 계산이라 weekStrToLabel의 ISO 계산과 연말연초에 어긋났음)
+  const dow = (d.getDay() + 6) % 7; // 월=0 ... 일=6
+  const thursday = new Date(d.getTime() + (3 - dow) * 86400000);
+  const isoYear = thursday.getFullYear();
+  const jan4 = new Date(isoYear, 0, 4);
+  const jan4dow = (jan4.getDay() + 6) % 7;
+  const week1Mon = new Date(jan4.getTime() - jan4dow * 86400000);
+  const wk = Math.round((thursday - week1Mon) / (7 * 86400000)) + 1;
+  return String(isoYear).slice(2) + '-' + String(wk).padStart(2, '0');
+}
+function todayStr() { return new Date().toLocaleDateString('sv'); }
+
+// ── 주차 → "YY년 M월 N주차" 변환 (목요일 기준) ──
+function weekStrToLabel(weekStr) {
+  if (!weekStr) return weekStr;
+  const parts = weekStr.split('-');
+  if (parts.length !== 2) return weekStr;
+  const yy = parseInt(parts[0]);
+  const ww = parseInt(parts[1]);
+  const year = 2000 + yy;
+  const jan4 = new Date(year, 0, 4);
+  const jan4dow = (jan4.getDay() + 6) % 7;
+  const week1Mon = new Date(jan4.getTime() - jan4dow * 86400000);
+  const thursday = new Date(week1Mon.getTime() + (ww - 1) * 7 * 86400000 + 3 * 86400000);
+  const month = thursday.getMonth() + 1;
+  const firstOfMonth = new Date(thursday.getFullYear(), thursday.getMonth(), 1);
+  const firstDow = firstOfMonth.getDay();
+  const daysToThu = (4 - firstDow + 7) % 7;
+  const firstThuDate = 1 + daysToThu;
+  const weekOfMonth = Math.floor((thursday.getDate() - firstThuDate) / 7) + 1;
+  return yy + '년 ' + month + '월 ' + weekOfMonth + '주차';
+}
+
+// ── 데이터 로드 ──
+// 명단·활동·근태 전부 Apps Script(SCRIPT_URL)를 통해서만 가져온다 (관리자 키 필요).
+// 예전엔 구글시트 CSV export를 직접 불러왔는데, 그 방식은 시트가 "링크 공유"로
+// 열려있으면 인증 없이 전체 데이터가 그대로 노출되는 문제가 있어서 제거함.
+async function loadData() {
+  setLoading(true, '불러오고 있어요');
+  RATES = null; if (typeof currentView !== 'undefined' && currentView === 'rates') ensureRates(true);   // 새로고침 시 공시이율도 다시 조회
+  try {
+    // 서로 의존하지 않는 요청들을 동시에 시작해서 왕복 시간을 줄인다.
+    const [rosterRows, logJson] = await Promise.all([
+      api('getRoster', { admin: VIEW_KEY }),
+      api('getActivityLog', { admin: VIEW_KEY }),
+      fetchAttendance()
+    ]);
+    if (!Array.isArray(rosterRows) || !Array.isArray(logJson)) throw new Error('권한이 없거나 서버 오류');
+    let roster = [];
+    if (Array.isArray(rosterRows) && rosterRows.length) {
+      roster = rosterRows.filter(r => r.name && r.role !== 'RM');
+      const seen = new Set();
+      roster = roster.filter(m => { if (seen.has(m.name)) return false; seen.add(m.name); return true; });
+    }
+    if (viewScope) roster = roster.filter(m => viewScope.includes(m.org));
+    rosterMap = {};
+    roster.forEach(m => { rosterMap[m.name] = m; });
+
+    let activities = [];
+    if (Array.isArray(logJson) && logJson.length > 0) {
+      activities = logJson.map(r => ({
+        submitTime: r.submitTime,
+        actDate:    r.actDate,
+        week:       getWeekStr(r.actDate),
+        org:        r.org || '',
+        name:       r.name || '',
+        category:   r.category || '',
+        orgName:    r.orgName || '',
+        scheme:     r.scheme || '',
+        purpose:    r.purpose || '',
+        method:     r.method || '',
+        content:    r.content || '',
+        contact:    r.contact || '',
+        score:      r.score || 0,
+        role:       (rosterMap[r.name] && rosterMap[r.name].role) || '',
+      })).filter(r => r.name && r.actDate);
+    }
+    if (viewScope) activities = activities.filter(a => viewScope.includes(a.org));
+    allLogData = activities; staleCache = null; namePairs = null;
+
+    const weekSet = new Set(activities.map(a => a.week).filter(Boolean));
+    const currentWeek = getWeekStr(todayStr());
+    weekSet.add(currentWeek);
+    const firstMon = weekStrToMonday([...weekSet].sort()[0]);
+    if (firstMon) for (let t = new Date(firstMon); t <= new Date(); t.setDate(t.getDate() + 7)) weekSet.add(getWeekStr(t.toLocaleDateString('sv')));
+    weeks = [...weekSet].sort().reverse();
+
+    allData = buildWeeklySummary(activities, roster, weeks);
+
+    buildWeekSelect();
+    populateLogFilters();
+    applyLogFilter();
+    populateOrgFilters();
+    renderNav();
+    renderAll();
+    if (currentView === 'names') openNames();
+    populateAttNameSelect();
+
+    const now = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('sync-status').textContent = `${now} 기준`;
+    setLoading(false);
+  } catch(e) {
+    setLoading(false);
+    document.getElementById('sync-status').textContent = '불러오지 못했습니다';
+    alert('불러오지 못했어요. 잠시 후 새로고침해 주세요.');
+    console.error(e);
+  }
+}
+
+// ── 주간요약 계산 ──
+// 과거 주차도 현재 팀장 명단 전원을 대상으로 계산한다. 활동이 없으면 0점으로
+// 잡혀 미달자로 정상 집계된다 (예전엔 그 주에 활동이 1건도 없으면 아예 목록에서
+// 빠져서 달성률이 실제보다 좋게 나오는 버그가 있었음).
+function buildWeeklySummary(activities, roster, weekList) {
+  const result = [];
+  const leaders = roster.filter(m => m.role === '팀장');
+  weekList.forEach(week => {
+    const weekActs = activities.filter(a => a.week === week);
+    leaders.forEach(member => {
+      const acts = weekActs.filter(a => a.name === member.name);
+      result.push({
+        week, org: member.org, name: member.name, role: member.role,
+        score:  acts.reduce((s, a) => s + a.score, 0),
+        target: getWeekTarget(week),
+      });
+    });
+  });
+  return result;
+}
+
+// ── 로그 필터 옵션 ──
+
+// ── 단체현황 필터 옵션 ──
+
+function setSelectOptions(id, values, placeholder) {
+  const sel = document.getElementById(id);
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = `<option value="">${placeholder}</option>` +
+    values.map(v => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('');
+}
+
+// ── 단체별현황 ──
+// "2026. 9. 1. 오후 1:54:03" 형태의 제출시각을 숫자로 (같은 날짜 안에서 누가 더 최근인지 가리는 용도)
+function parseKoTime(s) {
+  const m = String(s || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D+(오전|오후)\s*(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if (!m) { const t = Date.parse(s); return isNaN(t) ? 0 : t; }
+  let h = +m[5] % 12; if (m[4] === '오후') h += 12;
+  return new Date(+m[1], +m[2] - 1, +m[3], h, +m[6], +(m[7] || 0)).getTime();
+}
+
+// 단체 구분 배지: 가장 최근 활동 기준. 신규·정산 이력이 섞인 단체는 건수를 작게 덧붙인다.
+
+function goLogPage(n) {
+  const total = Math.ceil(filteredLog.length / LOG_PAGE_SIZE);
+  if (n < 1 || n > total) return;
+  logPage = n;
+  renderLogTable();
+  renderLogPagination();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── CSV 내보내기 ──
+function csvCell(c) {
+  let v = String(c === null || c === undefined ? '' : c);
+  if (typeof c !== 'number' && /^[=+@\t\r]|^-[^\s\d]/.test(v)) v = "'" + v;
+  return '"' + v.replace(/"/g, '""') + '"';
+}
+function exportCSV(header, rows, filename) {
+  const csv = [header, ...rows].map(r => r.map(csvCell).join(',')).join('\n');
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+function exportLogCSV() {
+  if (!filteredLog.length) { alert('받을 데이터가 없어요.'); return; }
+  const header = ['주차','날짜','소속','이름','단체구분','제도','단체명','담당자','활동방식','내용','점수'];
+  const rows = filteredLog.map(r => [weekStrToLabel(r.week), r.actDate, r.org, r.name, r.category, r.scheme, r.orgName, r.contact, r.method, r.content, r.score]);
+  exportCSV(header, rows, `활동일지_${new Date().toLocaleDateString('sv')}.csv`);
+}
+
+// ── 주차 선택 ──
+function buildWeekSelect() {
+  const sel = document.getElementById('week-select'), keep = sel.dataset.ready ? getCurrentWeekOf(sel) : '';
+  sel.innerHTML = weeks.map((w, i) => `<option value="${i}" data-w="${w}"${w === keep ? ' selected' : ''}>${weekStrToLabel(w)}</option>`).join('');
+  sel.dataset.ready = '1';
+}
+const getCurrentWeekOf = sel => (sel.selectedOptions[0] && sel.selectedOptions[0].dataset.w) || '';
+function getCurrentWeek() {
+  return weeks[parseInt(document.getElementById('week-select').value) || 0] || '';
+}
+
+// ── 주차 레이블 → 내부 포맷 (26년 7월 1주차 → 26-27) ──
+function labelToWeekStr(label) {
+  const m = label.match(/(\d+)년 (\d+)월 (\d+)주차/);
+  if (!m) return label;
+  const yy = parseInt(m[1]), month = parseInt(m[2]), weekOfMonth = parseInt(m[3]);
+  const year = 2000 + yy;
+  const firstOfMonth = new Date(year, month - 1, 1);
+  const daysToThu = (4 - firstOfMonth.getDay() + 7) % 7;
+  const targetThu = new Date(year, month - 1, 1 + daysToThu + (weekOfMonth - 1) * 7);
+  const jan4 = new Date(year, 0, 4);
+  const week1Mon = new Date(jan4.getTime() - ((jan4.getDay() + 6) % 7) * 86400000);
+  const ww = Math.round((targetThu - week1Mon) / (7 * 86400000)) + 1;
+  return yy + '-' + String(ww).padStart(2, '0');
+}
+
+// ── 근태 API 조회 ──
+async function fetchAttendance() {
+  try {
+    const rows = await api('getAttendance', { admin: VIEW_KEY });
+    attendance = {};
+    rows.forEach(r => {
+      // 시트에 "26년 7월 1주차" 또는 "26-27" 둘 다 처리
+      const wk = r.week.includes('주차') ? labelToWeekStr(r.week) : r.week;
+      const key = r.name + '_' + wk;
+      if (!attendance[key]) attendance[key] = [];
+      attendance[key].push({ date: String(r.date), deduct: Number(r.deduct), label: String(r.label), sheetWeek: String(r.week) });
+    });
+  } catch(e) {
+    console.warn('근태 API 실패:', e);
+  }
+}
+
+// ── 근태 등록/삭제 (관리자) ──
+async function postFormAdmin(paramsObj) {
+  try {
+    const res  = await fetch(SCRIPT_URL, { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: new URLSearchParams({ ...paramsObj, admin: VIEW_KEY, token: TOKEN }) });
+    const json = await res.json();
+    return (json && json.ok) ? { ok:true } : { ok:false, error: (json && json.error) || '서버에서 저장 실패로 응답' };
+  } catch(e) { return { ok:false, error:'network' }; }
+}
+
+function populateAttNameSelect() {
+  const names = Object.values(rosterMap).filter(m => m.role === '팀장').map(m => m.name).sort((a, b) => a.localeCompare(b, 'ko'));
+  setSelectOptions('aa-name', names, '팀장 선택');
+  const dateEl = document.getElementById('aa-date');
+  if (dateEl && !dateEl.value) dateEl.value = todayStr();
+}
+
+async function submitAdminAttendance() {
+  const name = document.getElementById('aa-name').value;
+  const date = document.getElementById('aa-date').value;
+  const [label, deduct] = document.getElementById('aa-type').value.split('|');
+  if (!name || !date) { alert('팀장과 날짜를 선택해 주세요.'); return; }
+  const result = await postFormAdmin({ action:'addAttendance', name, date, label, deduct });
+  if (result.ok) {
+    await fetchAttendance();
+    renderAll();
+  } else {
+    alert('등록 중 오류가 발생했습니다' + (result.error && result.error !== 'network' ? (': ' + result.error) : '') + '. 다시 시도해 주세요.');
+  }
+}
+
+document.getElementById('att-cards').addEventListener('click', async (e) => {
+  const btn = e.target.closest('.btn-del-att');
+  if (!btn) return;
+  const { name, date, label } = btn.dataset;
+  if (!confirm(`${name}님의 '${label}' (${date}) 기록을 삭제할까요?`)) return;
+  const result = await postFormAdmin({ action:'removeAttendance', name, date, label });
+  if (result.ok) {
+    await fetchAttendance();
+    renderAll();
+  } else {
+    alert('삭제 중 오류가 발생했습니다' + (result.error && result.error !== 'network' ? (': ' + result.error) : '') + '. 다시 시도해 주세요.');
+  }
+});
+
+// ── 근태 차감 ──
+function getDeduct(name, week) {
+  const key = name + '_' + week;
+  return (attendance[key] || []).reduce((s, a) => s + a.deduct, 0);
+}
+function getEffectiveTarget(name, week, base) {
+  return Math.max(0, base - getDeduct(name, week));
+}
+
+// ── 현재 주차 데이터 계산 ──
+function getCurrentData() {
+  const week = getCurrentWeek();
+  return allData.filter(r => r.week === week).map(r => {
+    const effectiveTarget = getEffectiveTarget(r.name, week, r.target);
+    const deduct = getDeduct(r.name, week);
+    const rate = effectiveTarget > 0 ? Math.round((r.score / effectiveTarget) * 100) : 100;
+    return { ...r, effectiveTarget, deduct, rate, pass: r.score >= effectiveTarget };
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  퇴직연금 월별 공시이율 (시트 "공시이율" 탭 → Apps Script getRates → 여기서 조회)
+//  행 형식: [기준월 'YYYY-MM', 제도, 업권, 사업자, 신용등급, 만기(년), 금리(%)]
+// ══════════════════════════════════════════════════════════
+document.getElementById('rate-table-wrap').addEventListener('click', e => { const r = e.target.closest('[data-rate]'); if (r) toggleRateDetail(r.dataset.rate); });
+let RATES = null, RATE_IDX = {}, RATE_MONTHS = [], RATE_LOADING = false, RATE_ERR = '';
+const rateState = { month: '', scheme: 'DB', term: '1', sector: '', q: '', sort: 'rate', mode: 'month' };
+const rateOpen = new Set();
+const r2 = v => Math.round(v * 100) / 100;
+const rMonthLabel = m => m.slice(0, 4) + '년 ' + Number(m.slice(5)) + '월';
+const rMonthShort = m => Number(m.slice(5)) + '월';
+function ratePrevMonth(m) { let y = +m.slice(0, 4), mo = +m.slice(5) - 1; if (mo < 1) { y--; mo = 12; } return y + '-' + String(mo).padStart(2, '0'); }
+const rKey = (scheme, name, term) => scheme + '|' + name + '|' + term;
+const isHanwha = name => String(name).startsWith('한화');
+const fmtRate = v => (v === null || v === undefined) ? '-' : v.toFixed(2);
+function fmtDiff(d) {
+  if (d === null || d === undefined) return '<span class="rate-flat">-</span>';
+  if (d > 0) return '<span class="rate-up">▲ ' + d.toFixed(2) + '</span>';
+  if (d < 0) return '<span class="rate-down">▼ ' + Math.abs(d).toFixed(2) + '</span>';
+  return '<span class="rate-flat">― 0.00</span>';
+}
+
+const pctChg = (cur, prev) => (cur === null || prev === null || !prev) ? null : r2((cur - prev) / prev * 100);
+function fmtChg(d, p) {   // ▲ 0.05%p (+1.3%)
+  if (d === null || d === undefined) return '<span class="rate-flat">전월 -</span>';
+  const cls = d > 0 ? 'rate-up' : d < 0 ? 'rate-down' : 'rate-flat', ar = d > 0 ? '▲' : d < 0 ? '▼' : '―';
+  const pp = p === null ? '' : ' (' + (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p).toFixed(1) + '%)';
+  return `<span class="${cls}">${ar} ${Math.abs(d).toFixed(2)}%p${pp}</span>`;
+}
+
+async function ensureRates(force) {
+  if (RATE_LOADING || (RATES && !force)) { renderRates(); return; }
+  RATE_LOADING = true; RATE_ERR = ''; renderRates();
+  try {
+    const res = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'getRates', admin: VIEW_KEY, token: TOKEN }) });
+    const txt = await res.text(); let json;
+    try { json = JSON.parse(txt); } catch (e) { throw new Error('서버가 공시이율 조회(getRates)를 아직 지원하지 않습니다. Apps Script 배포를 확인해 주세요.'); }
+    if (json && json.error) throw new Error(json.error === 'unauthorized' ? '조회 권한이 없습니다.' : json.error);
+    if (!Array.isArray(json)) throw new Error('공시이율 데이터 형식이 올바르지 않습니다.');
+    RATES = json.filter(r => Array.isArray(r) && r[0] && r[3]).map(r => ({ m: String(r[0]).slice(0, 7), scheme: String(r[1]), sector: String(r[2]), name: String(r[3]), grade: String(r[4] || ''), term: String(r[5]), rate: (r[6] === null || r[6] === '' || r[6] === undefined || isNaN(+r[6])) ? null : r2(+r[6]) }));
+    RATE_IDX = {};
+    RATES.forEach(r => { const k = rKey(r.scheme, r.name, r.term); (RATE_IDX[k] = RATE_IDX[k] || {})[r.m] = r; });
+    RATE_MONTHS = [...new Set(RATES.map(r => r.m))].sort();
+    if (!rateState.month || !RATE_MONTHS.includes(rateState.month)) rateState.month = RATE_MONTHS[RATE_MONTHS.length - 1] || '';
+    const secs = [...new Set(RATES.map(r => r.sector))];
+    const order = ['생보', '손보', '증권', '은행', '저축은행', '기타'];
+    secs.sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
+    document.getElementById('rate-sector').innerHTML = '<option value="">업권 전체</option>' + secs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    document.getElementById('rate-month').innerHTML = [...RATE_MONTHS].reverse().map(m => `<option value="${m}">${rMonthLabel(m)}</option>`).join('');
+  } catch (e) { RATES = null; RATE_ERR = e.message || String(e); }
+  RATE_LOADING = false; renderRates();
+}
+
+function setRateState(key, val) {
+  rateState[key] = val;
+  if (key === 'scheme') document.querySelectorAll('#rate-scheme-tabs .tab').forEach(t => t.setAttribute('aria-pressed', t.dataset.v === val));
+  if (key === 'mode') document.querySelectorAll('#rate-mode button').forEach(b => b.classList.toggle('active', b.dataset.v === val));
+  renderRates();
+}
+
+// 선택 조건(제도·만기·월)의 행 + 전월 비교값
+function rateRows(termArg) {
+  const { month, scheme } = rateState, term = termArg || rateState.term, pm = ratePrevMonth(month), hasPrev = RATE_MONTHS.includes(pm);
+  const base = RATES.filter(r => r.m === month && r.scheme === scheme && r.term === term).map(r => {
+    const p = (RATE_IDX[rKey(r.scheme, r.name, r.term)] || {})[pm];
+    const prev = p ? p.rate : null;
+    const diff = (r.rate !== null && prev !== null) ? r2(r.rate - prev) : null;
+    const isNew = hasPrev && r.rate !== null && !p;       // 전월 행 자체가 없음 → 신규
+    return { ...r, prev, diff, isNew };
+  });
+  // 순위: 같은 금리는 같은 순위 (업권 필터와 무관, 제도·만기 전체 기준)
+  const rated = base.filter(r => r.rate !== null).sort((a, b) => b.rate - a.rate);
+  rated.forEach((r, i) => { r.rank = (i > 0 && rated[i - 1].rate === r.rate) ? rated[i - 1].rank : i + 1; });
+  return { base, ratedCount: rated.length, hasPrev, pm };
+}
+
+function renderRates() {
+  const wrap = document.getElementById('rate-table-wrap'), kpis = document.getElementById('rate-kpis'), note = document.getElementById('rate-note'), sub = document.getElementById('rate-sub');
+  if (RATE_LOADING) { kpis.innerHTML = ''; note.textContent = ''; wrap.innerHTML = '<div class="rate-empty">불러오는 중...</div>'; return; }
+  if (!RATES) {
+    kpis.innerHTML = ''; note.textContent = ''; sub.textContent = '';
+    wrap.innerHTML = '<div class="rate-empty">' + esc(RATE_ERR || '공시이율 데이터를 불러오지 못했습니다.') + '<br><button class="btn-csv" style="margin-top:10px" onclick="ensureRates(true)">다시 시도</button></div>';
+    return;
+  }
+  if (!RATES.length) { kpis.innerHTML = ''; wrap.innerHTML = '<div class="rate-empty">적재된 공시이율이 없습니다.<br>구글시트 "공시이율" 탭에 월별 데이터를 붙여넣어 주세요.</div>'; return; }
+  sub.textContent = `${rMonthLabel(rateState.month)} 기준 · 적재 ${RATE_MONTHS.length}개월 (${rMonthShort(RATE_MONTHS[0])}~${rMonthShort(RATE_MONTHS[RATE_MONTHS.length - 1])})`;
+  document.getElementById('rate-month').value = rateState.month;
+  document.getElementById('rate-term').value = rateState.term;
+  document.getElementById('rate-sector').value = rateState.sector;
+  syncRateControls();
+  document.getElementById('rate-sort').style.display = rateState.mode === 'month' ? '' : 'none';
+  document.getElementById('rate-month').style.display = rateState.mode === 'month' ? '' : 'none';
+  if (rateState.mode === 'trend') return renderRateTrend();
+  renderHanwhaCards();
+  if (rateState.term === 'all') return renderRateAll();
+
+  const { base, hasPrev, pm } = rateRows();
+  const q = rateState.q.trim().toLowerCase();
+  let rows = base.filter(r => (!rateState.sector || r.sector === rateState.sector) && (!q || r.name.toLowerCase().includes(q)));
+  const s = rateState.sort;
+  rows.sort((a, b) => {
+    const na = a.rate === null, nb = b.rate === null; if (na !== nb) return na ? 1 : -1;
+    if (s === 'name') return a.name.localeCompare(b.name, 'ko');
+    if (s === 'up' || s === 'down') { const da = a.diff, db = b.diff; if ((da === null) !== (db === null)) return da === null ? 1 : -1; const c = s === 'up' ? (db - da) : (da - db); if (c) return c; }
+    return (b.rate ?? -1) - (a.rate ?? -1) || a.name.localeCompare(b.name, 'ko');
+  });
+
+  if (!rows.length) { wrap.innerHTML = '<div class="rate-empty">조건에 맞는 사업자가 없습니다.</div>'; note.textContent = ''; return; }
+  const sorted = rows;
+  wrap.innerHTML = '<table class="rate-table"><thead><tr><th>사업자</th><th class="num">금리(%)</th><th class="num">전월(%)</th><th class="num">전월 대비</th></tr></thead><tbody>' +
+    sorted.map(r => {
+      const id = rKey(r.scheme, r.name, r.term);
+      const open = rateOpen.has(id);
+      const diffCell = r.isNew ? '<span class="badge badge-new">신규</span>' : fmtDiff(r.diff);
+      return `<tr class="rate-row${isHanwha(r.name) ? ' hanwha' : ''}" data-rate="${esc(id)}">` +
+        `<td class="rt-name">${esc(r.name)}${isHanwha(r.name) ? '<span class="badge badge-hanwha">한화</span>' : ''}<div class="rt-sub">${esc(r.sector)}${r.grade ? ' · ' + esc(r.grade) : ''}</div></td>` +
+        `<td class="num rate-val">${fmtRate(r.rate)}</td><td class="num">${fmtRate(r.prev)}</td><td class="num">${diffCell}</td></tr>` +
+        (open ? `<tr class="rate-detail"><td colspan="4">${rateDetailHtml(r)}</td></tr>` : '');
+    }).join('') + '</tbody></table>';
+  note.innerHTML = '사업자를 누르면 월별 추이가 펼쳐집니다. 변동은 ' + (hasPrev ? rMonthLabel(pm) + ' 대비이며, ' : '') + '<span class="rate-up">▲ 상승</span> · <span class="rate-down">▼ 하락</span>입니다. 금리가 비어 있으면 해당 만기 상품을 공시하지 않은 것입니다.';
+}
+
+function toggleRateDetail(id) { rateOpen.has(id) ? rateOpen.delete(id) : rateOpen.add(id); renderRates(); }
+
+function rateDetailHtml(r) {
+  const series = RATE_MONTHS.map(m => { const x = (RATE_IDX[rKey(r.scheme, r.name, r.term)] || {})[m]; return { m, rate: x ? x.rate : null }; });
+  const vals = series.map(s => s.rate).filter(v => v !== null);
+  if (!vals.length) return '<div class="rate-flat">공시 이력이 없습니다.</div>';
+  const mn = Math.min(...vals), mx = Math.max(...vals), W = 320, H = 64, pad = 6, span = (mx - mn) || 1;
+  const pts = series.map((s, i) => s.rate === null ? null : [pad + i * (W - 2 * pad) / Math.max(1, series.length - 1), H - pad - (s.rate - mn) / span * (H - 2 * pad)]);
+  let path = '', pen = false; pts.forEach(p => { if (!p) { pen = false; return; } path += (pen ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ' '; pen = true; });
+  const dots = pts.map((p, i) => p ? `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${series[i].m === rateState.month ? 4 : 2.5}" fill="${series[i].m === rateState.month ? '#3182f6' : '#8b95a1'}"/>` : '').join('');
+  const chips = series.map((s, i) => { const prev = i ? series[i - 1].rate : null; const d = (s.rate !== null && prev !== null) ? r2(s.rate - prev) : null;
+    return `<div class="rate-chip" style="${s.m === rateState.month ? 'border-color:var(--blue);background:var(--blue-bg)' : ''}">${rMonthShort(s.m)}<b>${fmtRate(s.rate)}</b>${i ? fmtDiff(d) : '<span class="rate-flat">&nbsp;</span>'}</div>`; }).join('');
+  return `<div style="font-size:12px;color:var(--text2)">${esc(r.name)} · ${esc(r.scheme)} · 만기 ${esc(r.term)}년 · 월별 금리(%) 추이 (최저 ${mn.toFixed(2)} ~ 최고 ${mx.toFixed(2)})</div>` +
+    `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:420px;height:auto;margin-top:6px"><path d="${path}" fill="none" stroke="#3182f6" stroke-width="1.8"/>${dots}</svg><div class="rate-chips">${chips}</div>`;
+}
+
+// 정렬·만기 선택 박스를 현재 모드에 맞게 구성
+function syncRateControls() {
+  const all = rateState.term === 'all' && rateState.mode === 'month';
+  const sortSel = document.getElementById('rate-sort');
+  const opts = all
+    ? [['rate1', '1년 금리 순'], ['rate2', '2년 금리 순'], ['rate3', '3년 금리 순'], ['rate5', '5년 금리 순'], ['name', '사업자명 순']]
+    : [['rate', '금리 높은 순'], ['up', '전월 대비 상승 순'], ['down', '전월 대비 하락 순'], ['name', '사업자명 순']];
+  if (sortSel.dataset.mode !== (all ? 'all' : 'one')) {
+    sortSel.innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); sortSel.dataset.mode = all ? 'all' : 'one';
+    if (!opts.some(o => o[0] === rateState.sort)) rateState.sort = opts[0][0];
+  }
+  sortSel.value = rateState.sort;
+  const termSel = document.getElementById('rate-term');
+  [...termSel.options].forEach(o => { if (o.value === 'all') o.disabled = rateState.mode === 'trend'; });
+  if (rateState.mode === 'trend' && rateState.term === 'all') rateState.term = '1';
+  termSel.value = rateState.term;
+}
+
+// 상단 카드: 한화생명 1·2·3·5년 금리 + 전월 대비
+function renderHanwhaCards() {
+  const kpis = document.getElementById('rate-kpis');
+  const { scheme, month } = rateState;
+  const cards = ['1', '2', '3', '5'].map(t => {
+    const { base, hasPrev } = rateRows(t);
+    const hw = base.find(r => r.name === '한화생명');
+    if (!hw || hw.rate === null) return `<div class="rate-kpi"><div class="k-l">한화생명 · ${t}년</div><div class="k-v">-</div><div class="k-s">해당 만기 공시 없음</div></div>`;
+    const chg = hasPrev ? (hw.isNew ? '<span class="badge badge-new">신규</span>' : fmtChg(hw.diff, pctChg(hw.rate, hw.prev))) : '<span class="rate-flat">전월 데이터 없음</span>';
+    return `<div class="rate-kpi"><div class="k-l">한화생명 · ${t}년</div><div class="k-v">${hw.rate.toFixed(2)}%</div><div class="k-s">전월 대비 ${chg}${hw.prev !== null ? '<br>전월 ' + hw.prev.toFixed(2) + '%' : ''}</div></div>`;
+  });
+  kpis.innerHTML = cards.join('');
+  kpis.dataset.ctx = scheme + ' · ' + rMonthLabel(month);
+}
+
+// 만기 전체: 사업자 × (1·2·3·5년) 한 표
+function renderRateAll() {
+  const wrap = document.getElementById('rate-table-wrap'), note = document.getElementById('rate-note');
+  const terms = ['1', '2', '3', '5'], byTerm = {}; terms.forEach(t => byTerm[t] = rateRows(t));
+  const map = new Map();
+  terms.forEach(t => byTerm[t].base.forEach(r => { if (!map.has(r.name)) map.set(r.name, { name: r.name, sector: r.sector, grade: r.grade }); map.get(r.name)[t] = r; }));
+  const q = rateState.q.trim().toLowerCase();
+  let list = [...map.values()].filter(r => (!rateState.sector || r.sector === rateState.sector) && (!q || r.name.toLowerCase().includes(q)));
+  const s = rateState.sort, tk = /^rate(\d)$/.test(s) ? s.slice(4) : null;
+  list.sort((a, b) => {
+    if (s === 'name') return a.name.localeCompare(b.name, 'ko');
+    const va = a[tk] ? a[tk].rate : null, vb = b[tk] ? b[tk].rate : null;
+    if ((va === null) !== (vb === null)) return va === null ? 1 : -1;
+    return ((vb ?? -1) - (va ?? -1)) || a.name.localeCompare(b.name, 'ko');
+  });
+  if (!list.length) { wrap.innerHTML = '<div class="rate-empty">조건에 맞는 사업자가 없습니다.</div>'; note.textContent = ''; return; }
+  const cell = r => {
+    if (!r || r.rate === null) return '<td class="num"><span class="rate-flat">-</span></td>';
+    const d = r.isNew ? '<span class="badge badge-new">신규</span>' : fmtDiff(r.diff);
+    return `<td class="num"><div class="rate-val">${r.rate.toFixed(2)}</div><div class="rt-sub">${d}</div></td>`;
+  };
+  const hasPrev = byTerm['1'].hasPrev, pm = byTerm['1'].pm;
+  wrap.innerHTML = '<table class="rate-table rate-all"><thead><tr><th>사업자</th>' + terms.map(t => `<th class="num">${t}년</th>`).join('') + '</tr></thead><tbody>' +
+    list.map(r => `<tr class="${isHanwha(r.name) ? 'hanwha' : ''}"><td class="rt-name">${esc(r.name)}${isHanwha(r.name) ? '<span class="badge badge-hanwha">한화</span>' : ''}<div class="rt-sub">${esc(r.sector)}${r.grade ? ' · ' + esc(r.grade) : ''}</div></td>${terms.map(t => cell(r[t])).join('')}</tr>`).join('') + '</tbody></table>';
+  note.innerHTML = `${esc(rateState.scheme)} · ${rMonthLabel(rateState.month)} · 만기 전체. 칸 위는 금리(%), 아래는 ${hasPrev ? rMonthLabel(pm) + ' 대비 ' : ''}<span class="rate-up">▲ 상승</span> · <span class="rate-down">▼ 하락</span>(%p)입니다. 표 위 한화생명 카드는 이 조회의 제도·기준월 기준입니다.`;
+}
+
+// 월별 추이표: 사업자 × 전체 월
+function renderRateTrend() {
+  const wrap = document.getElementById('rate-table-wrap'), kpis = document.getElementById('rate-kpis'), note = document.getElementById('rate-note');
+  const { scheme, term } = rateState, q = rateState.q.trim().toLowerCase();
+  const latest = RATE_MONTHS[RATE_MONTHS.length - 1];
+  let names = [...new Map(RATES.filter(r => r.scheme === scheme && r.term === term).map(r => [r.name, r.sector])).entries()]
+    .filter(([n, sec]) => (!rateState.sector || sec === rateState.sector) && (!q || n.toLowerCase().includes(q)));
+  const cur = n => { const x = (RATE_IDX[rKey(scheme, n, term)] || {})[latest]; return x ? x.rate : null; };
+  names.sort((a, b) => ((cur(b[0]) ?? -1) - (cur(a[0]) ?? -1)) || a[0].localeCompare(b[0], 'ko'));
+  kpis.innerHTML = '';
+  if (!names.length) { wrap.innerHTML = '<div class="rate-empty">조건에 맞는 사업자가 없습니다.</div>'; note.textContent = ''; return; }
+  wrap.innerHTML = '<table class="rate-table rate-trend"><thead><tr><th>사업자</th>' + RATE_MONTHS.map(m => `<th class="num">${rMonthShort(m)}</th>`).join('') + '</tr></thead><tbody>' +
+    names.map(([n, sec]) => {
+      let prev = null;
+      return `<tr class="${isHanwha(n) ? 'hanwha' : ''}"><td class="rt-name">${esc(n)}<div class="rt-sub">${esc(sec)}</div></td>` + RATE_MONTHS.map(m => {
+        const x = (RATE_IDX[rKey(scheme, n, term)] || {})[m], v = x ? x.rate : null;
+        const cls = v === null ? '' : (prev === null || v === prev) ? '' : (v > prev ? 'rate-up' : 'rate-down');
+        const td = `<td class="num ${m === latest ? 'cur' : ''} ${cls}">${fmtRate(v)}</td>`; if (v !== null) prev = v; return td; }).join('') + '</tr>';
+    }).join('') + '</tbody></table>';
+  note.innerHTML = `${esc(scheme)} · 만기 ${esc(term)}년 · ${rMonthLabel(latest)} 금리 높은 순. 셀 색은 직전 공시 월 대비 <span class="rate-up">상승</span> / <span class="rate-down">하락</span>입니다.`;
+}
+
+function exportRatesCSV() {
+  if (!RATES) { alert('불러온 데이터가 없습니다.'); return; }
+  const { scheme, term, month } = rateState;
+  if (rateState.mode === 'trend') {
+    const names = [...new Map(RATES.filter(r => r.scheme === scheme && r.term === term).map(r => [r.name, r.sector])).entries()];
+    const header = ['제도', '만기(년)', '업권', '사업자', ...RATE_MONTHS.map(rMonthLabel)];
+    const rows = names.map(([n, sec]) => [scheme, term, sec, n, ...RATE_MONTHS.map(m => { const x = (RATE_IDX[rKey(scheme, n, term)] || {})[m]; return x && x.rate !== null ? x.rate : ''; })]);
+    exportCSV(header, rows, `공시이율_추이_${scheme}_${term}년.csv`); return;
+  }
+  if (rateState.term === 'all') {
+    const terms = ['1', '2', '3', '5'], byTerm = {}; terms.forEach(t => byTerm[t] = rateRows(t));
+    const map = new Map(); terms.forEach(t => byTerm[t].base.forEach(r => { if (!map.has(r.name)) map.set(r.name, { name: r.name, sector: r.sector, grade: r.grade }); map.get(r.name)[t] = r; }));
+    const qq = rateState.q.trim().toLowerCase();
+    const rowsA = [...map.values()].filter(r => (!rateState.sector || r.sector === rateState.sector) && (!qq || r.name.toLowerCase().includes(qq)))
+      .sort((a, b) => ((b['1'] ? b['1'].rate : -1) ?? -1) - ((a['1'] ? a['1'].rate : -1) ?? -1))
+      .map(r => [month, scheme, r.sector, r.name, r.grade, ...terms.flatMap(t => [r[t] && r[t].rate !== null ? r[t].rate : '', r[t] && r[t].diff !== null ? r[t].diff : (r[t] && r[t].isNew ? '신규' : '')])]);
+    if (!rowsA.length) { alert('받을 데이터가 없어요.'); return; }
+    exportCSV(['기준월', '제도', '업권', '사업자', '신용등급', ...terms.flatMap(t => [t + '년 금리(%)', t + '년 전월대비(%p)'])], rowsA, `공시이율_${month}_${scheme}_만기전체.csv`); return;
+  }
+  const { base } = rateRows();
+  const q = rateState.q.trim().toLowerCase();
+  const rows = base.filter(r => (!rateState.sector || r.sector === rateState.sector) && (!q || r.name.toLowerCase().includes(q))).sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1))
+    .map(r => [month, r.scheme, r.term, r.sector, r.name, r.grade, r.rate ?? '', r.prev ?? '', r.diff ?? (r.isNew ? '신규' : '')]);
+  if (!rows.length) { alert('받을 데이터가 없어요.'); return; }
+  exportCSV(['기준월', '제도', '만기(년)', '업권', '사업자', '신용등급', '금리(%)', '전월 금리(%)', '전월 대비(%p)'], rows, `공시이율_${month}_${scheme}_${term}년.csv`);
+}
+
+// ── 유틸 ──
+function setLoading(show, text) {
+  document.getElementById('loading').style.display = show ? 'flex' : 'none';
+  if (text) document.getElementById('loading-text').textContent = text;
+}
+
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
+// ══════════════════════════════════════════════════════════
+//  화면 공통
+// ══════════════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const METHODS = [['방문', '방문(미팅)'], ['펀드', '펀드'], ['중식', '중식'], ['석식', '석식']];
+const ORG_ORDER = ['1사업단', '2사업단', '중부사업단', '3사업단', '4사업단', '영남사업단', 'EB사업단'];
+const STALE_DAYS = 60;                       // 2번 이상 활동했고 이 날짜만큼 지난 단체
+const ui = { pres: 'd', per: 'w', method: '', rm: '', tab: 'all', cat: '', stale: false, orgShow: 50, orgKey: '' };
+const orgRank = o => { const i = ORG_ORDER.indexOf(o); return i < 0 ? 99 : i; };
+const byOrgName = (a, b) => orgRank(a) - orgRank(b) || a.localeCompare(b, 'ko');
+const shortWeek = w => weekStrToLabel(w).replace(/^\d+년 /, '');
+const fmtDay = s => { const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? (m[1] === todayStr().slice(0, 4) ? '' : m[1] + '년 ') + (+m[2]) + '월 ' + (+m[3]) + '일' : String(s); };
+const num = n => Number(n).toLocaleString('ko-KR');
+const pillHtml = (key, items, on) => items.map(([v, t]) => `<button data-${key}="${esc(v)}" aria-pressed="${v === on}">${esc(t)}</button>`).join('');
+const noneHtml = t => `<div class="none">${t}</div>`;
+const catBadge = c => c ? ` <span class="badge ${c === '신규' ? 'badge-new' : ''}">${esc(c)}</span>` : '';
+
+const leaders = () => Object.values(rosterMap).filter(m => m.role === '팀장');
+const scopeUnits = () => [...new Set(leaders().map(m => m.org))].sort(byOrgName);
+const byPerson = () => scopeUnits().length === 1;          // 담당 사업단이 하나면 팀장별로 보여준다
+function scopeLabel() {
+  if (!viewScope) return '전체 사업단';
+  const u = scopeUnits(), rms = [...new Set(leaders().map(m => m.rm).filter(Boolean))];
+  return u.length === 1 ? u[0] : rms.length === 1 ? rms[0] + ' 담당 사업단' : '담당 사업단';
+}
+
+// 고른 주차 / 그 주가 속한 달 / 그 앞달
+function periods() {
+  const w = getCurrentWeek(), mon = weekStrToMonday(w) || new Date();
+  const thu = new Date(mon.getTime() + 3 * 86400000), ym = (y, m) => { const d = new Date(y, m, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+  const cur = ym(thu.getFullYear(), thu.getMonth()), prev = ym(thu.getFullYear(), thu.getMonth() - 1);
+  return { w: { label: shortWeek(w), log: w, has: a => a.week === w }, d: { label: +cur.slice(5) + '월', log: 'm:' + cur, has: a => a.actDate.startsWith(cur) }, n: { label: +prev.slice(5) + '월', log: 'm:' + prev, has: a => a.actDate.startsWith(prev) } };
+}
+
+// 활동을 사업단별(담당이 하나면 팀장별)로 묶는다. 활동이 없는 곳도 0건으로 남긴다.
+function groupActs(acts) {
+  const person = byPerson(), map = new Map();
+  (person ? leaders().map(m => m.name) : scopeUnits()).forEach(k => map.set(k, []));
+  acts.forEach(a => { const k = person ? a.name : a.org; if (!map.has(k)) map.set(k, []); map.get(k).push(a); });
+  return [...map.entries()];
+}
+
+// ── 주간 상태: 달성 / 미달 / 입력 없음 ──
+function leaderRows() {
+  const week = getCurrentWeek(), active = new Set(allLogData.filter(a => a.week === week).map(a => a.name));
+  return getCurrentData().filter(d => d.role === '팀장')
+    .map(d => ({ ...d, state: d.pass ? 'pass' : active.has(d.name) ? 'fail' : 'none' }))
+    .sort((a, b) => byOrgName(a.org, b.org));
+}
+const STATE = { pass: ['달성', '#3182f6'], fail: ['미달', '#a9cdfb'], none: ['입력 없음', '#e42939'] };
+
+// ── 60일 넘게 안 간 단체 ──
+let staleCache = null;
+function staleOrgs() {
+  if (staleCache) return staleCache;
+  const map = {}, lim = new Date(new Date(todayStr() + 'T00:00:00').getTime() - STALE_DAYS * 86400000 + 3600000).toLocaleDateString('sv');
+  allLogData.forEach(a => { if (!a.orgName.trim()) return; const o = map[a.orgName] = map[a.orgName] || { n: 0, last: null }; o.n++; if (!o.last || a.actDate > o.last.actDate) o.last = a; });
+  return staleCache = new Map(Object.entries(map).filter(([, o]) => o.n >= 2 && o.last.actDate <= lim).map(([k, o]) => [k, o.last]));
+}
+
+// ══════════════════════════════════════════════════════════
+//  요약
+// ══════════════════════════════════════════════════════════
+function renderOverview() {
+  const rows = leaderRows(), cnt = s => rows.filter(r => r.state === s).length;
+  $('ov-goal').innerHTML = `<h2>주간 달성 현황</h2><div class="mx" aria-hidden="true">${Object.entries(STATE).map(([k, [, c]]) => cnt(k) ? `<i style="flex:${cnt(k)};background:${c}"></i>` : '').join('')}</div>
+    <div class="k">${Object.entries(STATE).map(([k, [t, c]]) => `<button data-state="${k}" style="text-align:left"><small><i style="background:${c}"></i>${t}</small><strong>${cnt(k)}명</strong></button>`).join('')}</div>`;
+  renderActCard(); renderStaleCard(rows); renderKindCard();
+}
+
+function renderActCard() {
+  const P = periods(), acts = allLogData.filter(P[ui.per].has), cnt = (l, m) => l.filter(a => a.method === m).length, person = byPerson();
+  const sel = METHODS.find(m => m[0] === ui.method), n = sel ? cnt(acts, sel[0]) : acts.length;
+  $('ov-act').innerHTML = `<h2>${sel ? sel[1] : '활동'} ${num(n)}건</h2><small>방식을 누르면 ${person ? '팀장' : '사업단'}별로 볼 수 있어요</small>
+    <div class="p">${pillHtml('per', Object.entries(P).map(([k, v]) => [k, v.label]), ui.per)}</div>
+    <div class="tl">${METHODS.map(([m, t]) => `<button data-method="${m}" aria-pressed="${ui.method === m}"><small>${t}</small><strong>${num(cnt(acts, m))}건</strong></button>`).join('')}</div>` +
+    (acts.length ? groupActs(acts).map(([k, l]) => {
+      const parts = METHODS.map(([m]) => cnt(l, m) ? m + ' ' + cnt(l, m) : '').filter(Boolean).join(', ') || '기록 없음';
+      return `<button class="l" data-golog="${esc(k)}"><span><b>${esc(k)}</b>${sel ? '' : `<small>${parts}</small>`}</span><span>${num(sel ? cnt(l, sel[0]) : l.length)}건</span></button>`;
+    }).join('') : noneHtml('이 기간에 기록한 활동이 없어요'));
+}
+
+function renderStaleCard(rows) {
+  const person = byPerson(), list = [...staleOrgs().values()], rmOf = {}; leaders().forEach(m => rmOf[m.org] = m.rm);
+  const rms = [...new Set(scopeUnits().map(u => rmOf[u]).filter(Boolean))].sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b, 'ko'));
+  if (rms.length < 2) ui.rm = '';
+  const g = groupActs(list).filter(([k, l]) => person ? l.length : !ui.rm || rmOf[k] === ui.rm);
+  const none = k => rows.filter(r => r.org === k && r.state === 'none').length;
+  $('ov-stale').innerHTML = `<h2>오래 안 간 단체 ${num(g.reduce((s, x) => s + x[1].length, 0))}곳</h2><small>2번 이상 활동했고 ${STALE_DAYS}일이 지났어요</small>` +
+    (rms.length > 1 ? `<div class="p">${pillHtml('rm', [['', '전체'], ...rms.map(r => [r, r])], ui.rm)}</div>` : '') +
+    (g.map(([k, l]) => `<button class="l" data-gostale="${esc(k)}"><span><b>${esc(k)}</b>${person ? '' : `<small>${none(k) ? '입력 없는 팀장 ' + none(k) + '명' : '모두 입력했어요'}</small>`}</span><span>${num(l.length)}곳</span></button>`).join('') || noneHtml('오래 안 간 단체가 없어요'));
+}
+
+const mixHtml = (a, b) => `<div class="mx" aria-hidden="true">${a ? `<i style="flex:${a};background:#3182f6"></i>` : ''}${b ? `<i style="flex:${b};background:#a9cdfb"></i>` : ''}${a + b ? '' : '<i style="flex:1;background:#f2f4f6"></i>'}</div>`;
+function renderKindCard() {
+  const p = periods()[ui.per], acts = allLogData.filter(p.has), c = (l, k) => l.filter(a => a.category === k).length;
+  const a = c(acts, '신규'), b = c(acts, '정산'), e = acts.length - a - b;
+  $('ov-kind').innerHTML = `<h2>신규 ${num(a)}건, 정산 ${num(b)}건</h2><small>${p.label} 활동을 나눠봤어요${e ? `. 구분을 적지 않은 활동 ${num(e)}건은 빠져 있어요` : ''}</small>` +
+    (a + b ? mixHtml(a, b) + '<div class="sg t"><span></span><span></span><span style="color:var(--blue)">신규</span><span>정산</span></div>' +
+      groupActs(acts).map(([k, l]) => `<div class="sg"><span>${esc(k)}</span>${mixHtml(c(l, '신규'), c(l, '정산'))}<span>${num(c(l, '신규'))}</span><span>${num(c(l, '정산'))}</span></div>`).join('')
+      : noneHtml(e ? '신규와 정산을 적은 활동이 없어요' : '이 기간에 기록한 활동이 없어요'));
+}
+
+$('view-overview').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.per) { ui.per = d.per; renderActCard(); renderKindCard(); focusBack('per', d.per); }
+  else if (d.method) { ui.method = ui.method === d.method ? '' : d.method; renderActCard(); focusBack('method', d.method); }
+  else if ('rm' in d) { ui.rm = d.rm; renderStaleCard(leaderRows()); focusBack('rm', d.rm); }
+  else if (d.state) { ui.tab = d.state; switchView('table'); }
+  else if (d.golog) goLog({ [byPerson() ? 'name' : 'org']: d.golog, method: ui.method, week: periods()[ui.per].log });
+  else if (d.gostale) { clearOrgFilter(); ui.stale = true; $(byPerson() ? 'of-name' : 'of-unit').value = d.gostale; switchView('orgs'); }
+});
+function focusBack(k, v) { const el = [...document.querySelectorAll(`[data-${k}]`)].find(x => x.dataset[k] === v); if (el) el.focus({ preventScroll: true }); }
+
+// ══════════════════════════════════════════════════════════
+//  팀장
+// ══════════════════════════════════════════════════════════
+const tableRows = () => leaderRows().filter(d => ui.tab === 'all' || d.state === ui.tab);
+function renderMainTable() {
+  const all = leaderRows(), rows = tableRows(), groups = {};
+  rows.forEach(d => (groups[d.org] = groups[d.org] || []).push(d));
+  $('tb-title').textContent = (ui.tab === 'all' ? '팀장' : STATE[ui.tab][0]) + ' ' + rows.length + '명';
+  $('tb-tabs').innerHTML = pillHtml('tab', [['all', '전체'], ...Object.entries(STATE).map(([k, v]) => [k, v[0]])], ui.tab);
+  $('tb-list').innerHTML = Object.entries(groups).map(([org, l]) => {
+    const t = all.filter(d => d.org === org);
+    return `<div class="grp"><span>${esc(org)}</span><span>${t.length}명 중 ${t.filter(d => d.pass).length}명 달성</span></div>` + l.map(d =>
+      `<button class="l" data-name="${esc(d.name)}"><span><b>${esc(d.name)}</b> <small style="display:inline">${d.state === 'none' ? '입력 없음' : STATE[d.state][0]}${d.deduct > 0 ? `, 휴가로 목표 −${d.deduct}점` : ''}</small><span class="bar"><i class="${d.pass ? 'ok' : ''}" style="width:${Math.min(d.rate, 100)}%"></i></span></span><span>${d.score}점<small>목표 ${d.effectiveTarget}점</small></span></button>`).join('');
+  }).join('') || noneHtml('해당하는 팀장이 없어요');
+}
+$('view-table').addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]'); if (t) { ui.tab = t.dataset.tab; renderMainTable(); focusBack('tab', ui.tab); return; }
+  const n = e.target.closest('[data-name]'); if (n) goLog({ name: n.dataset.name, week: getCurrentWeek() });
+});
+function exportTableCSV() {
+  const rows = tableRows(); if (!rows.length) { alert('받을 데이터가 없어요.'); return; }
+  exportCSV(['이름', '소속', '점수', '목표', '달성률(%)', '상태'], rows.map(d => [d.name, d.org, d.score, d.effectiveTarget, d.rate, STATE[d.state][0]]), `주간현황_${getCurrentWeek()}_${todayStr()}.csv`);
+}
+
+// ══════════════════════════════════════════════════════════
+//  활동일지
+// ══════════════════════════════════════════════════════════
+function goLog(f) {
+  clearLogFilter();
+  if (f.name) { $('lf-name').value = f.name; onLogNameChange(); } else if (f.org) { $('lf-org').value = f.org; onLogOrgChange(); }
+  $('lf-method').value = f.method || ''; $('lf-week').value = f.week || ''; applyLogFilter();
+  switchView('log', { keep: true });
+}
+function populateLogFilters() {
+  const ws = [...new Set([...allLogData.map(r => r.week), getWeekStr(todayStr())])].filter(Boolean).sort().reverse();
+  const ms = [...new Set(allLogData.map(r => r.actDate.slice(0, 7)))].filter(m => /^\d{4}-\d{2}$/.test(m)).sort().reverse();
+  const sel = $('lf-week'), cur = sel.value;
+  sel.innerHTML = '<option value="">전체 기간</option><optgroup label="주차">' + ws.map(w => `<option value="${esc(w)}">${weekStrToLabel(w)}</option>`).join('') +
+    '</optgroup><optgroup label="월">' + ms.map(m => `<option value="m:${m}">${m.slice(0, 4)}년 ${+m.slice(5)}월</option>`).join('') + '</optgroup>';
+  sel.value = cur; if (sel.selectedIndex < 0) sel.value = '';
+  setSelectOptions('lf-org', [...new Set([...allLogData.map(r => r.org), ...scopeUnits()])].sort(byOrgName), '사업단');
+  narrowNameOptionsByOrg($('lf-org').value);
+}
+// 기록이 아직 없는 팀장과 사업단도 고를 수 있게 명단을 함께 넣는다
+function narrowNameOptionsByOrg(org) {
+  const names = new Set([...allLogData.filter(r => !org || r.org === org).map(r => r.name), ...leaders().filter(m => !org || m.org === org).map(m => m.name)]);
+  setSelectOptions('lf-name', [...names].sort((a, b) => a.localeCompare(b, 'ko')), '팀장');
+}
+function onLogOrgChange() { narrowNameOptionsByOrg($('lf-org').value); applyLogFilter(); }
+function onLogNameChange() { applyLogFilter(); }
+function applyLogFilter() {
+  const v = id => $(id).value, week = v('lf-week'), org = v('lf-org'), name = v('lf-name'), method = v('lf-method'), cat = v('lf-cat'), q = v('lf-search').toLowerCase().trim();
+  filteredLog = allLogData.filter(r => (!week || (week.startsWith('m:') ? r.actDate.startsWith(week.slice(2)) : r.week === week)) && (!org || r.org === org) && (!name || r.name === name) &&
+    (!method || r.method === method) && (!cat || (cat === '-' ? !r.category : r.category === cat)) && (!q || `${r.orgName} ${r.scheme} ${r.content}`.toLowerCase().includes(q)))
+    .map((r, i) => [r, i]).sort((a, b) => b[0].actDate.localeCompare(a[0].actDate) || b[1] - a[1]).map(x => x[0]);
+  logPage = 1; renderLogTable(); renderLogPagination();
+}
+function clearLogFilter() {
+  ['lf-week', 'lf-org', 'lf-name', 'lf-method', 'lf-cat', 'lf-search'].forEach(id => $(id).value = '');
+  narrowNameOptionsByOrg(''); applyLogFilter();
+}
+function renderLogTable() {
+  const start = (logPage - 1) * LOG_PAGE_SIZE, page = filteredLog.slice(start, start + LOG_PAGE_SIZE);
+  $('log-count').textContent = '활동 ' + num(filteredLog.length) + '건';
+  if (!page.length) { $('log-table').innerHTML = `<tr><td colspan="9">${noneHtml('조건에 맞는 활동이 없어요')}</td></tr>`; $('log-list').innerHTML = noneHtml('조건에 맞는 활동이 없어요'); return; }
+  $('log-table').innerHTML = page.map((r, i) => `<tr data-i="${start + i}" tabindex="0"><td class="nw">${esc(fmtDay(r.actDate))}</td><td class="nw">${esc(r.org)}</td><td class="nw"><b>${esc(r.name)}</b></td><td>${catBadge(r.category)}</td><td>${esc(r.orgName) || '-'}</td><td>${esc(r.scheme) || '-'}</td><td>${esc(r.contact) || '-'}</td><td class="nw">${esc(r.method) || '-'}</td><td class="ct">${esc(r.content) || '-'}</td></tr>`).join('');
+  $('log-list').innerHTML = page.map((r, i) => `<button class="l" data-i="${start + i}"><span><b>${esc(r.orgName) || '단체명 없음'}</b>${catBadge(r.category)}<small>${esc(byPerson() ? r.name : r.org + ' ' + r.name)}</small>${r.content ? `<small class="clip" style="color:var(--text2)">${esc(r.content)}</small>` : ''}</span><span>${esc(r.method) || '-'}<small>${esc(fmtDay(r.actDate))}</small></span></button>`).join('');
+}
+function renderLogPagination() {
+  const total = Math.ceil(filteredLog.length / LOG_PAGE_SIZE), el = $('log-pagination');
+  if (total <= 1) { el.innerHTML = ''; return; }
+  const nums = []; for (let i = Math.max(1, logPage - 2); i <= Math.min(total, logPage + 2); i++) nums.push(i);
+  el.innerHTML = `<button onclick="goLogPage(${logPage - 1})" ${logPage === 1 ? 'disabled' : ''}>이전</button>` + nums.map(i => `<button onclick="goLogPage(${i})" class="${i === logPage ? 'on' : ''}">${i}</button>`).join('') + `<button onclick="goLogPage(${logPage + 1})" ${logPage === total ? 'disabled' : ''}>다음</button>`;
+}
+$('view-log').addEventListener('click', e => { const r = e.target.closest('[data-i]'); if (r) showLog(filteredLog[+r.dataset.i]); });
+$('log-table').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.i) showLog(filteredLog[+e.target.dataset.i]); });
+
+// ── 활동 상세 창 ──
+let modalFrom = null;
+function showLog(r) {
+  if (!r) return;
+  modalFrom = document.activeElement;
+  $('modal-title').textContent = r.orgName || '단체명 없음';
+  $('modal-rows').innerHTML = [['날짜', fmtDay(r.actDate)], ['팀장', r.org + ' ' + r.name], ['방식', r.method + (r.score ? ' (+' + r.score + '점)' : '')], ['구분', r.category], ['제도', r.scheme], ['담당자', r.contact]]
+    .filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  $('modal-body').textContent = r.content || '적은 내용이 없어요';
+  $('content-modal-bg').classList.add('open'); $('modal-close').focus();
+}
+function closeContentModal() { $('content-modal-bg').classList.remove('open'); if (modalFrom) modalFrom.focus({ preventScroll: true }); }
+$('content-modal-bg').addEventListener('click', e => { if (e.target === e.currentTarget) closeContentModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('content-modal-bg').classList.contains('open')) closeContentModal(); });
+
+// ══════════════════════════════════════════════════════════
+//  단체 현황
+// ══════════════════════════════════════════════════════════
+function populateOrgFilters() {
+  const ys = $('of-year'), cur = ys.value || todayStr().slice(0, 4);
+  const years = [...new Set([...allLogData.map(a => a.actDate.slice(0, 4)).filter(y => /^\d{4}$/.test(y)), todayStr().slice(0, 4)])].sort().reverse();
+  ys.innerHTML = years.map(y => `<option value="${y}">${y}년</option>`).join(''); ys.value = cur;
+  setSelectOptions('of-unit', [...new Set(allLogData.map(a => a.org))].sort(byOrgName), '사업단');
+  setSelectOptions('of-name', [...new Set(allLogData.map(a => a.name))].sort((a, b) => a.localeCompare(b, 'ko')), '팀장');
+}
+function clearOrgFilter() { ['of-q', 'of-unit', 'of-name'].forEach(id => $(id).value = ''); $('of-sort').value = 'recent'; ui.cat = ''; ui.stale = false; ui.orgShow = 50; }
+function orgFilterChanged() { ui.orgShow = 50; renderOrgTable(); }
+function computeOrgSummary() {
+  const q = $('of-q').value.trim().toLowerCase(), unit = $('of-unit').value, name = $('of-name').value, year = $('of-year').value, stale = ui.stale ? staleOrgs() : null, map = {};
+  allLogData.forEach(a => {
+    if (!a.orgName.trim() || (q && !a.orgName.toLowerCase().includes(q))) return;
+    if (stale) {                                              // 오래 안 간 단체: 전체 기간 기록, 마지막으로 간 사람 기준
+      const last = stale.get(a.orgName); if (!last || (unit && last.org !== unit) || (name && last.name !== name)) return;
+    } else if (a.actDate.slice(0, 4) !== year || (unit && a.org !== unit) || (name && a.name !== name)) return;
+    const d = map[a.orgName] = map[a.orgName] || { orgName: a.orgName, total: 0, m: {}, managers: new Set(), units: new Set(), lastDate: '', lastSubmit: 0, catCount: {}, catLatest: '', catKey: '' };
+    d.total++; d.m[a.method] = (d.m[a.method] || 0) + 1;
+    if (a.name) d.managers.add(a.name); if (a.org) d.units.add(a.org);
+    if (a.actDate > d.lastDate) d.lastDate = a.actDate;
+    const st = parseKoTime(a.submitTime); if (st > d.lastSubmit) d.lastSubmit = st;
+    if (a.category) {                                         // 가장 최근 활동의 구분을 현재 상태로 본다
+      d.catCount[a.category] = (d.catCount[a.category] || 0) + 1;
+      const ck = a.actDate + '|' + String(st).padStart(15, '0'); if (ck > d.catKey) { d.catKey = ck; d.catLatest = a.category; }
+    }
+  });
+  const byTotal = $('of-sort').value === 'total', recent = (a, b) => b.lastDate.localeCompare(a.lastDate) || b.lastSubmit - a.lastSubmit || b.total - a.total;
+  return Object.values(map).filter(d => !ui.cat || d.catLatest === ui.cat).sort(byTotal ? (a, b) => b.total - a.total || recent(a, b) : recent);
+}
+const orgParts = d => METHODS.map(([m]) => d.m[m] ? m + ' ' + d.m[m] : '').filter(Boolean).join(', ');
+function renderOrgTable() {
+  const orgs = computeOrgSummary(), one = byPerson();
+  $('org-count').textContent = '단체 ' + num(orgs.length) + '곳';
+  $('of-year').hidden = ui.stale;
+  $('of-tabs').innerHTML = pillHtml('cat', [['', '전체'], ['신규', '신규'], ['정산', '정산']], ui.cat) + `<button data-stale="1" aria-pressed="${ui.stale}">${STALE_DAYS}일 지난 곳만</button>`;
+  $('org-list').innerHTML = (orgs.slice(0, ui.orgShow).map(d => {
+    const kinds = Object.keys(d.catCount), mixed = kinds.length > 1 ? ', ' + kinds.map(k => k + ' ' + d.catCount[k]).join(' / ') : '';
+    return `<a class="l" href="org_detail.html?org=${encodeURIComponent(d.orgName)}"><span><b>${esc(d.orgName)}</b>${catBadge(d.catLatest)}<small>${esc((one ? '' : [...d.units].sort(byOrgName).join(', ') + ' ') + [...d.managers].join(', '))}</small><small>${esc(orgParts(d) + mixed)}</small></span><span>${esc(fmtDay(d.lastDate))}<small>활동 ${num(d.total)}건</small></span></a>`;
+  }).join('') || noneHtml('조건에 맞는 단체가 없어요')) + (orgs.length > ui.orgShow ? `<button class="more" data-more="1">더 보기 (${num(orgs.length - ui.orgShow)}곳 남음)</button>` : '');
+  if (currentView === 'orgs') renderHead();
+}
+$('view-orgs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if ('cat' in b.dataset) { ui.cat = b.dataset.cat; orgFilterChanged(); focusBack('cat', ui.cat); }
+  else if (b.dataset.stale) { ui.stale = !ui.stale; orgFilterChanged(); focusBack('stale', '1'); }
+  else if (b.dataset.more) { ui.orgShow += 50; renderOrgTable(); }
+});
+function exportOrgCSV() {
+  const orgs = computeOrgSummary(); if (!orgs.length) { alert('받을 데이터가 없어요.'); return; }
+  exportCSV(['단체명', '구분(최근 기준)', '구분별 건수', '사업단', '영업팀장', '총활동', '석식', '중식', '방문', '펀드', '최근활동일'],
+    orgs.map(d => [d.orgName, d.catLatest, Object.keys(d.catCount).map(k => k + ' ' + d.catCount[k]).join(' / '), [...d.units].join(', '), [...d.managers].join(', '), d.total, ...['석식', '중식', '방문', '펀드'].map(m => d.m[m] || 0), d.lastDate]),
+    `단체별현황_${ui.stale ? STALE_DAYS + '일경과' : $('of-year').value + '년'}_${todayStr()}.csv`);
+}
+
+// ══════════════════════════════════════════════════════════
+//  근태
+// ══════════════════════════════════════════════════════════
+// 활동한 날: 휴가와 공휴일을 뺀 근무일 가운데 활동이나 출장을 적은 날. 오늘은 아직 입력 전일 수 있어 어제까지만 센다.
+const isoDay = d => d.toLocaleDateString('sv');
+function presenceDays(per) {
+  const mon = weekStrToMonday(getCurrentWeek()), thu = new Date(mon.getTime() + 3 * 86400000), y = thu.getFullYear(), m = thu.getMonth() - (per === 'n' ? 1 : 0);
+  const from = per === 'w' ? mon : new Date(y, m, 1), to = per === 'w' ? new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 4) : new Date(y, m + 1, 0), out = [], today = todayStr();
+  for (let d = new Date(from.getFullYear(), from.getMonth(), from.getDate()); d <= to; d.setDate(d.getDate() + 1)) {
+    const s = isoDay(d); if (s < today && d.getDay() % 6 && !KR_HOLIDAYS.has(s)) out.push(s);
+  }
+  return out;
+}
+function presenceRows(per) {
+  const days = presenceDays(per), off = new Set(), on = new Set();
+  Object.keys(attendance).forEach(k => { const n = k.slice(0, k.lastIndexOf('_')); attendance[k].forEach(a => { if (a.label === '1일 휴가') off.add(n + a.date); else if (a.label.includes('출장')) on.add(n + a.date); }); });
+  allLogData.forEach(a => on.add(a.name + a.actDate));
+  return leaders().map(m => { const w = days.filter(d => !off.has(m.name + d)); return { name: m.name, org: m.org, all: w.length, on: w.filter(d => on.has(m.name + d)).length }; })
+    .sort((a, b) => byOrgName(a.org, b.org) || a.name.localeCompare(b.name, 'ko'));
+}
+const presOpen = new Set();
+function renderPresence() {
+  const P = periods(), rows = presenceRows(ui.pres), sum = l => l.reduce((s, r) => ({ on: s.on + r.on, all: s.all + r.all }), { on: 0, all: 0 }), pct = r => r.all ? Math.round(r.on / r.all * 100) + '%' : '-';
+  const T = sum(rows), person = byPerson(), bar = r => `<span class="mx" aria-hidden="true">${r.on ? `<i style="flex:${r.on};background:#3182f6"></i>` : ''}${r.all - r.on || !r.all ? `<i style="flex:${r.all - r.on || 1};background:#e5e8eb"></i>` : ''}</span>`;
+  const one = (r, cls) => `<div class="pr${cls}"><b>${esc(r.name)}</b><small>${r.all}일 중 ${r.on}일</small><strong>${pct(r)}</strong></div>`;
+  $('att-pres').innerHTML = `<h2>활동한 날 ${pct(T)}</h2><small>근무일에 활동이나 출장을 적은 날이에요. 어제까지 셌어요</small>
+    <div class="p">${pillHtml('pres', Object.entries(P).map(([k, v]) => [k, v.label]), ui.pres)}</div>` +
+    (!T.all ? noneHtml('아직 셀 수 있는 근무일이 없어요') : person ? rows.map(r => one(r, '')).join('') : scopeUnits().map(u => {
+      const l = rows.filter(r => r.org === u), s = sum(l), open = presOpen.has(u);
+      return `<button class="pr" data-presorg="${esc(u)}" aria-expanded="${open}"><b>${esc(u)}</b><small>${s.all}일 중 ${s.on}일</small><strong>${pct(s)}</strong>${bar(s)}</button>` + (open ? l.map(r => one(r, ' in')).join('') : '');
+    }).join('')) + '<small style="display:block;margin-top:12px">1일 휴가와 공휴일은 뺐어요. 적지 않은 날은 내근이거나 입력을 빠뜨린 날일 수 있어요</small>';
+}
+$('att-pres').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.pres) { ui.pres = d.pres; renderPresence(); focusBack('pres', d.pres); }
+  else if (d.presorg) { presOpen.has(d.presorg) ? presOpen.delete(d.presorg) : presOpen.add(d.presorg); renderPresence(); focusBack('presorg', d.presorg); }
+});
+
+function renderAttCards() {
+  renderPresence();
+  const week = getCurrentWeek(), orgOf = n => (rosterMap[n] || {}).org || '기타', groups = {};
+  Object.keys(attendance).filter(k => k.endsWith('_' + week)).map(k => k.slice(0, -(week.length + 1))).sort((a, b) => byOrgName(orgOf(a), orgOf(b)) || a.localeCompare(b, 'ko'))
+    .forEach(n => (groups[orgOf(n)] = groups[orgOf(n)] || []).push(n));
+  $('att-title').textContent = shortWeek(week) + ' 근태';
+  $('att-cards').innerHTML = Object.entries(groups).map(([org, names]) => `<div class="grp"><span>${esc(org)}</span></div>` + names.map(name => {
+    const target = getEffectiveTarget(name, week, getWeekTarget(week));
+    return attendance[name + '_' + week].map(a => `<div class="l"><span><b>${esc(name)}</b><small>${esc(fmtDay(a.date))} ${esc(a.label)}</small>${a.deduct > 0 ? `<small>이 주 목표 ${target}점</small>` : ''}</span><span>${a.deduct > 0 ? '−' + a.deduct + '점' : '기록만'}<button class="btn-del-att" data-name="${esc(name)}" data-date="${esc(a.date)}" data-label="${esc(a.label)}">삭제</button></span></div>`).join('');
+  }).join('')).join('') || noneHtml('이 주에 등록한 근태가 없어요');
+}
+
+// ══════════════════════════════════════════════════════════
+//  이름 확인: 후보만 보여주고 답을 따로 저장한다. 활동 기록은 바꾸지 않는다.
+// ══════════════════════════════════════════════════════════
+let nameAnswers = null, namePairs = null, nameSkip = new Set(), nameErr = '';
+const pairKey = (a, b) => [a, b].sort().join('\u0001');
+const plainName = s => s.replace(/\(주\)|㈜|주식회사|\(유\)|유한회사|\(사\)|\(재\)/g, '').replace(/[\s().,·・\-_/&]/g, '').toLowerCase();
+function oneCharDiff(a, b) {                                   // 한 글자만 다르거나 빠진 경우. 숫자만 다른 이름(1공장, 2공장)은 뺀다.
+  if (a.length > b.length) [a, b] = [b, a];
+  if (b.length - a.length > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  const same = a.length === b.length;
+  if (a.slice(same ? i + 1 : i) !== b.slice(i + 1)) return false;
+  return !(/\d/.test(b[i] || '') || (same && /\d/.test(a[i] || '')));
+}
+function findNamePairs() {
+  const cnt = {}; allLogData.forEach(a => { const n = a.orgName.trim(); if (n) cnt[n] = (cnt[n] || 0) + 1; });
+  const list = Object.keys(cnt).map(n => ({ n, p: plainName(n), c: cnt[n] })).filter(x => x.p), out = [];
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const a = list[i], b = list[j];
+    if (a.p === b.p) out.push({ why: '표기만 달라요', a, b, w: 0 });
+    else if (Math.min(a.p.length, b.p.length) >= 4 && oneCharDiff(a.p, b.p)) out.push({ why: '한 글자가 달라요', a, b, w: 1 });
+  }
+  return out.sort((x, y) => x.w - y.w || (y.a.c + y.b.c) - (x.a.c + x.b.c));
+}
+async function openNames() {
+  $('name-done').hidden = true;
+  if (!namePairs) namePairs = findNamePairs();
+  if (!nameAnswers) {
+    $('name-box').innerHTML = noneHtml('불러오고 있어요');
+    try {
+      const rows = await api('getNameChecks', { admin: VIEW_KEY }); if (!Array.isArray(rows)) throw 0;
+      nameAnswers = new Map(rows.map(r => [pairKey(r[0], r[1]), r[2]])); nameErr = '';
+    } catch (e) { nameErr = '불러오지 못했어요'; }
+  }
+  renderNames();
+}
+function renderNames() {
+  if (nameErr) { $('name-box').innerHTML = noneHtml(nameErr) + '<button class="more" onclick="openNames()">다시 시도하기</button>'; return; }
+  const left = namePairs.filter(p => !nameAnswers.has(pairKey(p.a.n, p.b.n))), queue = left.filter(p => !nameSkip.has(pairKey(p.a.n, p.b.n))), p = queue[0];
+  const card = x => `<div class="vs"><b>${esc(x.n)}</b><br><small>활동 ${num(x.c)}건</small></div>`;
+  $('name-box').innerHTML = p ? `<small>${p.why} (${num(left.length)}쌍 남음)</small><div style="height:10px"></div>${card(p.a)}${card(p.b)}
+      <div class="two" style="margin-top:16px"><button class="cta b" data-ans="다름">다른 단체예요</button><button class="cta" data-ans="같음">같은 단체예요</button></div>
+      <button class="cta t" data-ans="">나중에 할게요</button><small style="display:block;text-align:center">답해도 원래 기록은 바뀌지 않아요</small>`
+    : noneHtml(left.length ? `나중에 하기로 한 ${num(left.length)}쌍이 남았어요` : '확인할 이름이 없어요') + (left.length ? '<button class="more" data-again="1">다시 보기</button>' : '');
+  const same = [...nameAnswers].filter(x => x[1] === '같음').map(x => x[0].split('\u0001'));
+  $('name-done').hidden = !same.length;
+  $('name-done').innerHTML = `<div class="ch" style="margin:0 0 6px"><h2>같은 단체 ${num(same.length)}쌍</h2><button class="btn-csv" data-csv="1">CSV 받기</button></div>` + same.slice(-20).reverse().map(([a, b]) => `<div class="l" style="padding:9px 0"><span>${esc(a)}<small>${esc(b)}</small></span><button class="btn-csv" data-undo="${esc(pairKey(a, b))}">다른 단체로</button></div>`).join('');
+}
+async function answerName(a, b, answer) {
+  const boxes = document.querySelectorAll('#view-names button'); boxes.forEach(x => x.disabled = true);
+  const r = await postFormAdmin({ action: 'saveNameCheck', a, b, answer });
+  if (r.ok) nameAnswers.set(pairKey(a, b), answer); else alert('저장하지 못했어요. 잠시 후 다시 눌러 주세요.');
+  renderNames();
+}
+$('view-names').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if ('ans' in d) { const p = namePairs.find(p => { const k = pairKey(p.a.n, p.b.n); return !nameAnswers.has(k) && !nameSkip.has(k); }); if (d.ans) answerName(p.a.n, p.b.n, d.ans); else { nameSkip.add(pairKey(p.a.n, p.b.n)); renderNames(); } }
+  else if (d.again) { nameSkip.clear(); renderNames(); }
+  else if (d.undo) answerName(...d.undo.split('\u0001'), '다름');
+  else if (d.csv) exportCSV(['단체명 1', '단체명 2'], [...nameAnswers].filter(x => x[1] === '같음').map(x => x[0].split('\u0001')), `같은단체_${todayStr()}.csv`);
+});
+
+// ══════════════════════════════════════════════════════════
+//  메뉴와 화면 전환
+// ══════════════════════════════════════════════════════════
+const MENU = [['overview', '요약'], ['table', '팀장'], ['log', '일지'], ['orgs', '단체'], ['attendance', '근태'], ['rates', '공시이율'], ['names', '이름 확인']];
+const menuItems = () => MENU.filter(m => m[0] !== 'names' || !viewScope);     // 이름 확인은 전체를 보는 사람만
+function renderNav() {
+  const on = v => v === currentView ? ' class="on" aria-current="page"' : '', btn = ([v, t]) => `<button data-view="${v}"${on(v)}>${t}</button>`;
+  $('top-nav').innerHTML = menuItems().map(btn).join('');
+  const main = MENU.slice(0, 4), inMore = !main.some(m => m[0] === currentView);
+  $('bottom-nav').innerHTML = main.map(btn).join('') + `<button data-view="more"${inMore ? ' class="on"' : ''}>더보기</button>`;
+}
+function renderHead() {
+  const week = shortWeek(getCurrentWeek()), rows = leaderRows(), none = rows.filter(r => r.state === 'none').length, pass = rows.filter(r => r.pass).length, H = {
+    overview: [week + ', ' + scopeLabel(), !rows.length ? '등록된 팀장이 없어요' : none ? `팀장 ${rows.length}명 중 <em>${none}명</em>이<br>${getCurrentWeek() === getWeekStr(todayStr()) ? "아직 " : ""}입력하지 않았어요` : `팀장 ${rows.length}명이<br><em>모두</em> 입력했어요`],
+    table: [week + ', ' + scopeLabel(), `팀장 ${rows.length}명 중 <em>${pass}명</em>이<br>목표를 달성했어요`],
+    log: [scopeLabel(), '활동일지'],
+    orgs: ui.stale ? ['2번 이상 활동, ' + STALE_DAYS + '일 경과', '오래 안 간<br>단체예요'] : $('of-sort').value === 'total' ? ['활동 많은 순', '활동이 많은<br>단체예요'] : ['최신 활동순', '최근에 활동한<br>단체예요'],
+    attendance: [week + ', ' + scopeLabel(), '근태'], rates: ['퇴직연금', '월별 공시이율'], names: ['이름 확인', '같은 단체인가요?'], more: [scopeLabel(), '더보기'] }[currentView];
+  $('hd-sub').textContent = H[0]; $('hd-title').innerHTML = H[1];       // H[1]에는 숫자와 정해진 문구만 들어간다
+  $('week-select').hidden = !['overview', 'table', 'attendance'].includes(currentView);
+}
+function switchView(view, opt) {
+  opt = opt || {};
+  if (!$('view-' + view) || (view === 'names' && viewScope)) view = 'overview';
+  if (!opt.pop && view !== currentView) history.pushState({ view }, '');
+  const changed = view !== currentView; currentView = view;
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
+  renderNav();
+  if (view === 'log' && !opt.keep && !opt.pop) { clearLogFilter(); $('lf-week').value = getCurrentWeek(); applyLogFilter(); }   // 열 때는 고른 주차부터 보여준다
+  if (view === 'rates') ensureRates();
+  if (view === 'names') openNames();
+  if (view === 'more') $('more-list').innerHTML = menuItems().slice(4).map(([v, t]) => `<button class="l" data-view="${v}"><span><b>${t}</b></span><span aria-hidden="true" style="color:var(--text3)">›</span></button>`).join('');
+  renderAll();
+  if (changed) window.scrollTo(0, 0);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; if (b.dataset.view === 'orgs') clearOrgFilter(); switchView(b.dataset.view); });
+window.addEventListener('popstate', e => { closeContentModal(); switchView((e.state && e.state.view) || 'overview', { pop: true }); });
+
+function renderAll() {
+  renderHead();
+  if (currentView === 'overview') renderOverview();
+  else if (currentView === 'table') renderMainTable();
+  else if (currentView === 'attendance') renderAttCards();
+  else if (currentView === 'orgs') renderOrgTable();
+}
+
+// ── 초기화 ──
+(async () => {
+  await resolveScope();
+  if (!scopeValid) {
+    document.querySelector('.layout').innerHTML =
+      '<div style="padding:80px 20px;text-align:center;color:var(--text3);font-family:inherit;width:100%">' +
+      '<div style="font-size:16px;font-weight:700;margin-bottom:8px">' + (scopeError ? '연결하지 못했습니다' : '개인 링크로 접속해 주세요') + '</div>' +
+      '<div style="font-size:13px">' + (scopeError ? '잠시 후 새로고침해 주세요.' : '전달받은 링크로 다시 열어 주세요. 링크가 없으면 담당자에게 요청해 주세요.') + '</div></div>';
+    document.getElementById('loading').style.display = 'none';
+    return;
+  }
+  if (viewerLabel) {
+    document.getElementById('page-viewer').textContent = viewerLabel;
+  }
+  const back = history.state && history.state.view;          // 단체 이력에서 돌아오면 보던 화면으로
+  if (back && back !== 'overview') switchView(back, { pop: true }); else renderNav();
+  loadData();
+})();
+
+</script>
+</body>
+</html>
