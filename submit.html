@@ -104,7 +104,7 @@
 <main>
 <div id="page-input" class="page active">
   <div id="form-view">
-    <div class="hd"><p class="me"></p><h1 id="form-title">오늘 어떤 <em>활동</em>을<br>했나요?</h1></div>
+    <div class="hd"><p class="me"></p><h1 id="form-title">오늘 어떤 <em>활동</em>을 했나요?</h1></div>
     <div class="note" id="edit-banner" style="display:none;margin:-8px 0 24px"><span>저장한 기록을 고치고 있어요</span><button onclick="cancelEdit()">취소</button></div>
     <div class="q"><div class="o" style="--n:4" role="group" aria-label="활동 방식">
       <button class="btn-select" data-method="방문" data-score="1" onclick="selectMethod(this)">방문<span class="btn-sub">+1점</span></button>
@@ -144,7 +144,7 @@
 </div>
 
 <div id="page-att" class="page">
-  <div class="hd"><p class="me"></p><h1><em>휴가</em>나 <em>출장</em>이<br>있나요?</h1></div>
+  <div class="hd"><p class="me"></p><h1><em>휴가</em>나 <em>출장</em>이 있나요?</h1></div>
   <div class="q"><h2><label for="att-date">언제인가요?</label></h2><input type="date" id="att-date" class="in"></div>
   <div class="q"><h2>휴가 <small>목표 점수에서 빠져요</small></h2><div class="o">
     <button class="btn-select" data-att="1일 휴가" data-deduct="5" data-group="vac" onclick="selectAttType(this)">1일 휴가<span class="btn-sub">−5점</span></button>
@@ -553,7 +553,7 @@ function resetForm() {
   editMode = false; editSubmitTime = null; editRowId = null;
   document.getElementById('edit-banner').style.display = 'none';
   document.getElementById('submit-btn').innerHTML = '기록하기';
-  document.getElementById('form-title').innerHTML = '오늘 어떤 <em>활동</em>을<br>했나요?';
+  document.getElementById('form-title').innerHTML = '오늘 어떤 <em>활동</em>을 했나요?';
   selScore = 0; selMethod = null; selCategory = null; selSchemes = [];
   document.querySelectorAll('[data-method],[data-category],[data-scheme]').forEach(b => b.classList.remove('am'));
   document.getElementById('org-name').value = '';
@@ -589,7 +589,7 @@ function editActivity(data) {
   document.getElementById('success-view').style.display = 'none';
   document.getElementById('edit-banner').style.display = 'flex';
   document.getElementById('submit-btn').innerHTML = '수정하기';
-  document.getElementById('form-title').innerHTML = '어떤 <em>내용</em>을<br>고칠까요?';
+  document.getElementById('form-title').innerHTML = '어떤 <em>내용</em>을 고칠까요?';
   updateScore(); checkReady(); checkDateBlock();
   switchTab('input');
   window.scrollTo({top:0,behavior:'smooth'});
