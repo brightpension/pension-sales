@@ -788,7 +788,7 @@ const rateState = { month: '', scheme: 'DB', term: '1', sector: '', q: '', sort:
 const rateOpen = new Set();
 const r2 = v => Math.round(v * 100) / 100;
 const rMonthLabel = m => m.slice(0, 4) + '년 ' + Number(m.slice(5)) + '월';
-const rMonthShort = m => Number(m.slice(5)) + '월';
+const rMonthShort = m => m.slice(2, 4) + '.' + Number(m.slice(5)) + '월';   // 해가 바뀌어도 구분되게 연도를 붙인다
 function ratePrevMonth(m) { let y = +m.slice(0, 4), mo = +m.slice(5) - 1; if (mo < 1) { y--; mo = 12; } return y + '-' + String(mo).padStart(2, '0'); }
 const rKey = (scheme, name, term) => scheme + '|' + name + '|' + term;
 const isHanwha = name => String(name).startsWith('한화');
